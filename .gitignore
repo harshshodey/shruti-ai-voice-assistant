@@ -1,0 +1,41 @@
+# Credentials and private configuration (templates are safe to commit).
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.secret
+*.secrets
+*.local.json
+brain-settings.local.json
+# Dependencies, models and build artifacts are obtained on the user's machine.
+runtime/
+models/
+node_modules/
+work/
+dist/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.partial
+# Personal audio, logs, caches and diagnostic output.
+*.wav
+*.mp3
+*.pcm
+*.log
+*.etl
+*-test.txt
+*-result.txt
+*-private.txt
+*-sample.md
+*-samples.md
+RELEASE_PLAN.md
+__pycache__/
+.vs/
+.idea/
+.DS_Store
+

@@ -1,0 +1,32 @@
+# Windows setup
+
+Use x64 Windows 10/11 with .NET Framework 4.8, Windows PowerShell and Node.js 22+. A normal desktop account, microphone permission and working audio output are required. Shruti has no installer, Windows service or startup task. It does not need administrator access for normal operation.
+
+Review `setup.ps1`. It downloads pinned llama.cpp, Qwen model weights, Vosk binaries/English model and NAudio packages over HTTPS and checks recorded SHA-256 hashes before extraction. The local Qwen weights alone exceed 1 GB; allow sufficient network traffic and disk space. Upstream downloads or checksums may become unavailable and must not be bypassed silently.
+
+Run setup from PowerShell in the repository folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+The switch applies to this process only. Review your organization's script policy before running downloaded scripts. Setup copies dependency files into this folder, creates `models`, `runtime` and `work`, then calls `build.ps1`. These generated files are ignored by Git.
+
+For a dependency-only developer build without downloading model/runtime files:
+
+```powershell
+.\setup.ps1 -AudioDependenciesOnly
+```
+
+That mode builds the program but does not provide offline speech recognition or Qwen runtime/model files. It is suitable only for dependency-light tests or development. Do not describe it as a working full installation.
+
+Configure `INWORLD_API_KEY` using the Windows User environment-variable dialog. The existing Inworld integration expects the complete provider-issued Base64 credential for HTTP Basic authentication. Do not add `Basic ` to the value yourself. Optional cloud-brain keys use their provider's normal key value. The `.env.example` file is a reference; the launcher does not automatically load `.env` files.
+
+Exit existing Shruti instances and reopen `Start-Shruti.vbs` after changing credentials. Restart older development tools if needed. The launcher starts a hidden Node server and the Windows app, and shuts down its owned server when the app exits. `Start-Shruti.cmd` is useful for diagnosing launcher failures. Starting `Shruti.exe` directly without the launcher does not configure the backend.
+
+Tap Left Alt, speak, then pause for three seconds. Headphones reduce speaker echo during interruption. The tray menu provides Stop, Exit, position, and optional local Last heard/Last answer views. No transcript is displayed during the normal orb interaction.
+
+Build manually with `.\build.ps1` after setup. The script uses the Windows .NET Framework C# compiler, not a modern .NET project file. Its `DependencyDirectory` option can point to an existing local dependency folder for development; do not commit machine-specific paths.
+
+Any binary archive supplied with this release still requires setup, Windows/.NET, Node and account configuration. No clean-machine/self-contained or installer claim is made.
+

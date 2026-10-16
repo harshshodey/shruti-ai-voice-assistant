@@ -1,0 +1,10 @@
+{
+  "Provider": "Qwen",
+  "GeminiModel": "gemini-3.8-flash",
+  "GeminiHistoryTurns": 24,
+  "GeminiHistoryCharacters": 60000,
+  "OpenRouterModel": "dots-studio/dots-3-note-preview:free",
+  "OpenRouterProvider": "atlas-cloud/fp8",
+  "OpenRouterHistoryTurns": 24,
+  "OpenRouterHistoryCharacters": 60000
+}

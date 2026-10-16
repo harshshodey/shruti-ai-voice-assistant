@@ -1,0 +1,45 @@
+# Download pinned, unmodified open-source dependencies and build Shruti.
+# Hosted AI and speech services require separate accounts; their terms and limits apply.
+param([switch]$AudioDependenciesOnly)
+$ErrorActionPreference = 'Stop'
+$cachePath = Join-Path $PSScriptRoot 'work'
+$modelsPath = Join-Path $PSScriptRoot 'models'
+$runtimePath = Join-Path $PSScriptRoot 'runtime'
+New-Item -ItemType Directory -Force $cachePath,$modelsPath,$runtimePath | Out-Null
+function Get-CheckedFile([string]$url, [string]$destination, [string]$sha256) {
+    if ((Test-Path -LiteralPath $destination) -and (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -eq $sha256) { return }
+    $partialPath = $destination + '.partial'
+    Write-Output ('Downloading ' + [IO.Path]::GetFileName($destination))
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $partialPath
+    if ((Get-FileHash -LiteralPath $partialPath -Algorithm SHA256).Hash -ne $sha256) { throw ('Checksum mismatch: ' + $destination) }
+    Move-Item -LiteralPath $partialPath -Destination $destination -Force
+}
+if(-not $AudioDependenciesOnly){
+$llamaZip = Join-Path $cachePath 'llama-runtime.zip'
+Get-CheckedFile 'https://github.com/ggml-org/llama.cpp/releases/download/b11510/llama-b11510-bin-win-cpu-x64.zip' $llamaZip 'e56a5c6713751e5b5943271558a8abe46e83e0602232ba32a71d2dea789d8fe9'
+Expand-Archive -LiteralPath $llamaZip -DestinationPath $runtimePath -Force
+Get-CheckedFile 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf' (Join-Path $modelsPath 'qwen2.5-1.5b-instruct-q4_k_m.gguf') '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
+$voskZip = Join-Path $cachePath 'vosk-runtime.zip'
+Get-CheckedFile 'https://github.com/alphacep/vosk-api/releases/download/v0.3.45/vosk-win64-0.3.45.zip' $voskZip 'F1DCC9CCA460630F81EA8F71794F69C80BED6556D2A4E6237B5785E1D2DFF34B'
+Expand-Archive -LiteralPath $voskZip -DestinationPath $cachePath -Force
+Get-ChildItem -LiteralPath (Join-Path $cachePath 'vosk-win64-0.3.45') -Filter '*.dll' | Copy-Item -Destination $PSScriptRoot -Force
+$speechZip = Join-Path $cachePath 'speech-model.zip'
+Get-CheckedFile 'https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip' $speechZip '30F26242C4EB449F948E42CB302DD7A686CB29A3423A8367F99FF41780942498'
+Expand-Archive -LiteralPath $speechZip -DestinationPath $modelsPath -Force
+}
+$audioPackages = @(
+    @('NAudio.Core', '794645DBFD30E4880663D52D9D9224D55C301FA54228FF623C95D572C7887347'),
+    @('NAudio.WinMM', '48DA978D715F219489C050EE8C32C64F80FF73718EBA237EBCBC636BA5902BE3'),
+    @('NAudio.Wasapi', 'C8396B8DBAB86A2619EDFD9158BEAF18C21CB86677099B5594950FD8651B9D1A')
+)
+foreach ($package in $audioPackages) {
+    $packageId = $package[0].ToLowerInvariant()
+    $packageArchive = Join-Path $cachePath ($packageId + '.zip')
+    Get-CheckedFile "https://api.nuget.org/v3-flatcontainer/$packageId/2.2.1/$packageId.2.2.1.nupkg" $packageArchive $package[1]
+    $packageDirectory = Join-Path $cachePath $packageId
+    Expand-Archive -LiteralPath $packageArchive -DestinationPath $packageDirectory -Force
+    Copy-Item -LiteralPath (Join-Path $packageDirectory ('lib/netstandard2.0/' + $package[0] + '.dll')) -Destination $PSScriptRoot -Force
+}
+& (Join-Path $PSScriptRoot 'build.ps1')
+if($AudioDependenciesOnly){Write-Output 'Developer build ready. Model/native runtime files were not downloaded; full voice/local inference is not configured by this mode.'}
+else{Write-Output 'Ready. Use Start-Shruti.vbs (requires Node.js 22 or later). Configure the Inworld account credential first; microphone starts off.'}
