@@ -1,5 +1,5 @@
 # Packages only reviewed Git-index source. Dependencies, models and local logs never enter.
-param([switch]$IncludeApplication)
+param([switch]$IncludeApplication, [ValidatePattern('^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$')][string]$Version='0.1.0')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -9,7 +9,7 @@ if($LASTEXITCODE -ne 0 -or $files.Count -eq 0){throw 'Stage the reviewed source 
 $destination=Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 $kind=if($IncludeApplication){'windows-bootstrap'}else{'source'}
-$archivePath=Join-Path $destination ('Shruti-0.1.0-'+$kind+'.zip')
+$archivePath=Join-Path $destination ('Shruti-'+$Version+'-'+$kind+'.zip')
 $stream=[IO.File]::Open($archivePath,[IO.FileMode]::Create)
 $archive=New-Object IO.Compression.ZipArchive($stream,[IO.Compression.ZipArchiveMode]::Create)
 try{

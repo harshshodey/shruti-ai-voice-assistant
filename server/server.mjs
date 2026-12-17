@@ -6,6 +6,7 @@ import path from 'node:path';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { setTimeout as retryWait } from 'node:timers/promises';
 import { serveOpenRouter } from './openrouter.mjs';
+import { heartAudio } from './heart.mjs';
 
 function safeLog(event) {
   // Only stage metadata, IDs, codes and explicitly sanitized provider errors are passed here.
@@ -230,7 +231,7 @@ async function requestText(request) {
 
 // Dependencies are injectable for tests only. The executable entrypoint fixes the provider URL.
 export function createTtsServer({ apiKey = process.env.INWORLD_API_KEY, geminiKey = process.env.GEMINI_API_KEY, openRouterKey = process.env.OPENROUTER_API_KEY, sessionToken = process.env.SHRUTI_SESSION_TOKEN, fetchImpl = fetch, timeoutMs = 90_000, logImpl = safeLog,
-  geminiAttemptTimeoutMs = 25_000, openRouterAttemptTimeoutMs = 30_000, retryWaitImpl = retryWait, retryRandomImpl = Math.random } = {}) {
+  geminiAttemptTimeoutMs = 25_000, openRouterAttemptTimeoutMs = 30_000, retryWaitImpl = retryWait, retryRandomImpl = Math.random, localHeart = false } = {}) {
   let active = 0; const recent = []; const controllers = new Set();
   const server = http.createServer(async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -242,7 +243,8 @@ export function createTtsServer({ apiKey = process.env.INWORLD_API_KEY, geminiKe
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       return response.end(JSON.stringify({ service: 'shruti-tts', configured: Boolean(apiKey?.trim()), geminiConfigured: Boolean(geminiKey?.trim()), openRouterConfigured: Boolean(openRouterKey?.trim()), sessionProtected: Boolean(sessionToken), aiProtocol: 1, openRouterProtocol: 1, pid: process.pid, parentPid: process.ppid }));
     }
-    if (request.method !== 'POST' || !['/tts', '/ai', '/ai/openrouter'].includes(request.url)) return fail(response, 404, 'NOT_FOUND');
+    if (request.method !== 'POST' || !['/tts', '/tts-local', '/ai', '/ai/openrouter'].includes(request.url)) return fail(response, 404, 'NOT_FOUND');
+    if (request.url === '/tts-local' && !localHeart) return fail(response, 403, 'LOCAL_VOICE_REQUIRED');
     if(sessionToken){
       const supplied=request.headers['x-shruti-session'];
       const expected=Buffer.from(sessionToken), actual=Buffer.from(typeof supplied==='string'?supplied:'');
@@ -264,7 +266,7 @@ export function createTtsServer({ apiKey = process.env.INWORLD_API_KEY, geminiKe
       try { await serveAi(request, response, { geminiKey, fetchImpl, logImpl, controllers, timeoutMs, geminiAttemptTimeoutMs, retryWaitImpl, retryRandomImpl }); } finally { active--; }
       return;
     }
-    if (!apiKey?.trim()) return fail(response, 503, 'TTS_NOT_CONFIGURED');
+    if (!localHeart && !apiKey?.trim()) return fail(response, 503, 'TTS_NOT_CONFIGURED');
     const now = Date.now(); while (recent.length && now - recent[0] > 60_000) recent.shift();
     if (active >= 2 || recent.length >= 20) return fail(response, 429, 'LOCAL_RATE_LIMIT');
     active++;
@@ -280,6 +282,14 @@ export function createTtsServer({ apiKey = process.env.INWORLD_API_KEY, geminiKe
       // Keep the existing generation allowance and add a conservative spoken-duration allowance.
       clearTimeout(timer); timer = setTimeout(() => controller.abort(new Error('TTS timeout')), timeoutMs + text.length * 1000 / 8);
       logImpl({ stage: 'text_received', requestId, characters: text.length });
+      if(localHeart) {
+        for await(const chunk of heartAudio(text,controller.signal)) {
+          if(!response.headersSent)response.writeHead(200,{'Content-Type':'audio/mpeg','Cache-Control':'no-store','X-Shruti-Voice':'Heart'});
+          if(!response.write(chunk))await once(response,'drain',{signal:controller.signal});
+          audioChunks++;audioBytes+=chunk.length;
+        }
+        logImpl({stage:'stream_complete',provider:'Heart',requestId,audioChunks,audioBytes});response.end();return;
+      }
       const upstream = await fetchImpl(UPSTREAM, {
         method: 'POST', signal: controller.signal,
         headers: { Authorization: 'Basic ' + apiKey.trim(), 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -323,7 +333,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('Start the backend using Start-Shruti.ps1; a per-launch local session is required.');
     process.exit(1);
   }
-  const server = createTtsServer();
+  const settingsPath=new URL('../voice-settings.json',import.meta.url);
+  const voiceSettings=fs.existsSync(settingsPath)?JSON.parse(fs.readFileSync(settingsPath,'utf8')):{Provider:'Inworld'};
+  if(!['Heart','Inworld'].includes(voiceSettings.Provider))throw Error('Choose Heart or Inworld in voice-settings.json');
+  const server = createTtsServer({localHeart:voiceSettings.Provider==='Heart'});
   server.on('error', () => { console.error('TTS backend could not start. Check whether port 17861 is already in use.'); process.exitCode = 1; });
   server.listen(17861, '127.0.0.1', () => console.log('Shruti TTS backend listening on 127.0.0.1:17861.'));
   const shutdown = () => { server.close(); server.closeAllConnections(); };

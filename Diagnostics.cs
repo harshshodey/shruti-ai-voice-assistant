@@ -23,7 +23,60 @@ public static class Diagnostics
         string report = args.Length > 1 ? args[1] : null;
         try {
             var output = new StringBuilder();
-            if (args[0] == "--self-test") {
+            if (args[0].StartsWith("--conversation-",StringComparison.Ordinal)) {
+                output.Append(ConversationDiagnostics.Run(args[0],report));
+            } else if (args[0].StartsWith("--wake-",StringComparison.Ordinal)) {
+                output.Append(WakeDiagnostics.Run(args[0]));
+            } else if (args[0] == "--weather-live-test") {
+                Require(Command.Parse("what is the weather tomorrow").Kind=="weather_location","Missing city is clarified");
+                Require(Command.Parse("what is the weather in Nashik tomorrow").Kind=="weather_tomorrow","Day after city");
+                Require(Command.Parse("what is the weather forecast meaning").Kind=="unknown","Definition is not weather lookup");
+                Require(Command.Parse("weather in Nashik &key=secret").Kind=="weather_location","Reject non-location syntax");
+                var command=Command.Parse("Hey Shruti, what is the weather tomorrow in Nashik?");
+                Require(command.Kind=="weather_tomorrow" && command.Value=="nashik","Weather voice command routing");
+                string actual=DesktopActions.Execute(command,CancellationToken.None).GetAwaiter().GetResult();
+                Require(actual.StartsWith("The Open-Meteo forecast for Nashik, India, tomorrow,") && actual.Contains("degrees Celsius"),actual);
+                output.AppendLine(actual);
+                output.AppendLine("Live HTTPS geocoding and tomorrow forecast via desktop action passed. No microphone or Chloe playback was used.");
+            } else if (args[0] == "--timer-test") {
+                var now=DateTimeOffset.UtcNow;
+                var timer=new VoiceTimer(()=>now);
+                int expired=0;
+                Action notify=delegate {expired++;};
+                using(var decoder=new OfflineSpeech()) {
+                    var audio=WakeDiagnostics.Synthetic("Set a timer for fifteen minutes.");
+                    var transcript=new StringBuilder();
+                    for(int offset=0;offset<audio.Length;offset+=3200) {
+                        var frame=new byte[Math.Min(3200,audio.Length-offset)];
+                        Buffer.BlockCopy(audio,offset,frame,0,frame.Length);
+                        transcript.Append(decoder.Accept(frame)).Append(' ');
+                    }
+                    transcript.Append(decoder.Finish());
+                    var spoken=Command.Parse(System.Text.RegularExpressions.Regex.Replace(transcript.ToString().Trim(),@"\s+"," "));
+                    Require(spoken.Kind=="timer_start" && spoken.Value=="900","Actual Vosk timer recognition: "+transcript);
+                    Require(timer.Execute(spoken,notify)=="Timer set for 15 minutes.","Schedule full requested duration");
+                }
+                Require(timer.Execute(Command.Parse("please set a timer for five minutes"),notify).Contains("already running"),"Do not replace an active timer");
+                foreach(string phrase in new[]{"have you set the timer","did you set my timer","is my timer running","how many minutes and seconds are remaining to my timer","how much time is remaining for my timer","how long is left on the timer"}) {
+                    Require(Command.Parse(phrase).Kind=="timer_status","Timer status routing: "+phrase);
+                    Require(timer.Execute(Command.Parse(phrase),notify)=="15 minutes left on your timer.","Status uses real countdown");
+                }
+                Require(Command.Parse("timer please").Kind=="timer_clarify","Unclear timer requests cannot reach AI");
+                now=now.AddSeconds(899);timer.CheckExpiry(notify);
+                Require(expired==0 && timer.Execute(Command.Parse("how much time is left on my timer"),notify)=="1 second left on your timer.","Correct remaining duration");
+                now=now.AddSeconds(1);timer.CheckExpiry(notify);timer.CheckExpiry(notify);
+                Require(expired==1 && timer.Execute(Command.Parse("timer status"),notify)=="There is no timer running.","Fire exactly once");
+                Require(Command.Parse("Hey Shruti, set a timer for 1.5 minutes.").Value=="90","Decimal duration and wake prefix");
+                Require(timer.Execute(Command.Parse("start my timer for one minute"),notify)=="Timer set for 1 minute.","Start again after expiry");
+                Require(timer.Execute(Command.Parse("cancel the timer"),notify)=="Timer cancelled.","Cancel active timer");
+                now=now.AddMinutes(2);timer.CheckExpiry(notify);
+                Require(expired==1,"Cancellation prevents an alert");
+                Require(Command.Parse("set a timer for 5 minutes and 10 seconds").Value=="310","Compound duration is summed exactly");
+                foreach(var bad in new[]{"set a timer","set a timer for zero seconds","set a timer for minus five minutes","set a timer for 25 hours","set a timer for 5 minutes and 10 minutes","set a timer for .5 seconds","set a timer for 1,000 seconds"})
+                    Require(Command.Parse(bad).Kind=="timer_invalid","Invalid duration must not run: "+bad);
+                Require(Command.Parse("how do I set a timer for ten minutes").Kind=="unknown","An explanation request is not an action");
+                output.AppendLine("Synthetic spoken request through actual offline Vosk, 15-minute timer creation, remaining time, duplicate prevention, one-shot expiry, cancellation and input limits passed. Clock was simulated; no live microphone, Chloe, or visible Windows notification was tested.");
+            } else if (args[0] == "--self-test") {
                 string[,] cases = {
                     { "open calculator", "app", "calc.exe" },
                     { "  OPEN NOTEPAD  ", "app", "notepad.exe" },
@@ -31,7 +84,7 @@ public static class Diagnostics
                     { "search for café", "url", "https://www.google.com/search?q=caf%C3%A9" },
                     { "delete all files", "unknown", "" },
                     { "cmd.exe /c anything", "unknown", "" },
-                    { "call Himanshu", "unknown", "" },
+                    { "call Jordan", "whatsapp_prepare", "Jordan" },
                     { "", "unknown", "" },
                     { "what time is it", "time", "" },
                     { "open calculator!", "app", "calc.exe" },
@@ -62,11 +115,11 @@ public static class Diagnostics
                     Require(task.IsCompleted,"Pipeline completed or reported error within timeout");
                     Require(supplied==1 && form.DiagnosticAiRequests==1,"Recognized utterance reaches actual AI exactly once");
                     Require(form.DiagnosticError.Contains("INWORLD_API_KEY"),"Missing-key failure explains precise recovery");
-                    Require(form.Visible && form.DiagnosticConversationState==ConversationState.RECOVERY,"Failed TTS remains visible in recovery");
+                    Require(!form.Visible && form.DiagnosticConversationState==ConversationState.HIDDEN,"Failed TTS restores hidden standby");
                     Require(!form.DiagnosticMicrophoneOpen,"Capture released on failure");
                     form.DiagnosticCancel();Require(!form.Visible,"Stop hides recovery orb");form.Close();
                 }
-                output.AppendLine("Actual Vosk fixture -> exactly one actual local AI request -> generated answer -> production TTS HTTP 503 missing-key failure -> visible recovery -> Stop. No fresh audio was generated; not a human microphone test.");
+                output.AppendLine("Actual Vosk fixture -> exactly one actual local AI request -> generated answer -> production TTS HTTP 503 missing-key failure -> reported error -> hidden standby -> Stop. No fresh audio was generated; not a human microphone test.");
             } else if (args[0] == "--context-test") {
                 using(var local=new LocalBrain()) {
                     local.Remember("Open Notepad.","I opened Notepad.");
@@ -234,9 +287,10 @@ public static class Diagnostics
                 };
                 try {using(form=new Shruti(null,null,read)) {
                     var task=form.DiagnosticRequest();var watch=Stopwatch.StartNew();float peak=0;
-                    while(!task.IsCompleted && watch.Elapsed.TotalSeconds<100){peak=Math.Max(peak,form.DiagnosticAmplitude);System.Windows.Forms.Application.DoEvents();Thread.Sleep(10);}
+                    while(!task.IsCompleted && form.DiagnosticAiRequests<=1 && watch.Elapsed.TotalSeconds<100){peak=Math.Max(peak,form.DiagnosticAmplitude);System.Windows.Forms.Application.DoEvents();Thread.Sleep(10);}
                     bool finishedNaturally=task.IsCompleted;
                     if(!finishedNaturally){form.DiagnosticCancel();while(!task.IsCompleted){System.Windows.Forms.Application.DoEvents();Thread.Sleep(10);}}
+                    Require(form.DiagnosticAiRequests==1 && form.DiagnosticVoiceInterruptions==0,"Actual microphone accepted additional speech-like input during playback/follow-up. This room test FAILED; input source is unverified. Test stopped early to avoid repeated provider requests.");
                     Require(finishedNaturally,"Actual microphone playback/follow-up must end naturally, not through test timeout cancellation");
                     Require(form.DiagnosticError=="No errors.",form.DiagnosticError);Require(actual!=null && peak>.01,"Actual microphone opened while fresh Chloe played");
                     Require(form.DiagnosticVoiceInterruptions==0 && form.DiagnosticAiRequests==1,"No uncommanded microphone interruption during this room/playback check");
@@ -323,7 +377,7 @@ public static class Diagnostics
                     Require(task.IsCompleted,"Automatic pipeline deadline");Require(form.DiagnosticError=="No errors.",form.DiagnosticError);
                     Require(form.DiagnosticAiRequests==2,"Exactly two automatic actual-AI requests, no second keypress");
                     Require(stage==3 && speaking && thinking && peak>.01 && !form.Visible,"Two fresh spoken answers and follow-up hide");
-                    if(barge)Require(form.DiagnosticVoiceInterruptions==1 && form.DiagnosticLastRequest.Contains("explain") && form.DiagnosticLastRequest.Contains("function"),"Voice interruption: count="+form.DiagnosticVoiceInterruptions+" opening_explain="+form.DiagnosticLastRequest.Contains("explain")+" opening_function="+form.DiagnosticLastRequest.Contains("function"));
+                    if(barge)Require(form.DiagnosticVoiceInterruptions==1 && form.DiagnosticLastRequest.Contains("explain") && form.DiagnosticLastRequest.Contains("function"),"Voice interruption: count="+form.DiagnosticVoiceInterruptions+" opening_explain="+form.DiagnosticLastRequest.Contains("explain")+" opening_function="+form.DiagnosticLastRequest.Contains("function")+" controlled_fixture_transcript="+form.DiagnosticLastRequest);
                     else Require(form.DiagnosticVoiceInterruptions==0,"No false voice interruption on silence");
                     form.Close();
                 }
@@ -373,21 +427,21 @@ public static class Diagnostics
                 using(var form=new Shruti(token=>System.Threading.Tasks.Task.FromResult("Explain a variable briefly."),new Uri("http://127.0.0.1:1/"))) {
                     var task=form.DiagnosticRequest();var watch=Stopwatch.StartNew();
                     while(!task.IsCompleted && watch.Elapsed.TotalSeconds<30){System.Windows.Forms.Application.DoEvents();Thread.Sleep(10);}
-                    Require(task.IsCompleted && form.DiagnosticConversationState==ConversationState.RECOVERY,"Real AI plus unavailable TTS must report visible recovery");
+                    Require(task.IsCompleted && form.DiagnosticConversationState==ConversationState.HIDDEN,"Real AI plus unavailable TTS must report error and restore standby");
                     modelPid=form.DiagnosticModelProcessId;Require(modelPid>0,"Actual Qwen model process started");
                     // Deliberately dispose without Close, as happens when a diagnostic assertion fails.
                 }
                 bool exited;try{using(var model=Process.GetProcessById(modelPid))exited=model.HasExited;}catch(ArgumentException){exited=true;}
                 Require(exited,"Form disposal must terminate its owned model process after a failure");
-                output.AppendLine("Actual Qwen generated a reply; unavailable TTS entered recovery; Dispose without Close released the form/capture/audio and terminated its owned model process. No Inworld request made.");
+                output.AppendLine("Actual Qwen generated a reply; unavailable TTS reported an error and restored hidden standby; Dispose without Close released the form/capture/audio and terminated its owned model process. No Inworld request made.");
             } else if (args[0] == "--failure-visible-test") {
                 using(var form=new Shruti(token=>System.Threading.Tasks.Task.FromResult("what time is it"),new Uri("http://127.0.0.1:1/"))) {
                     var task=form.DiagnosticRequest();var timer=Stopwatch.StartNew();
                     while(!task.IsCompleted && timer.Elapsed.TotalSeconds<15){System.Windows.Forms.Application.DoEvents();Thread.Sleep(10);}
-                    Require(task.IsCompleted && form.Visible && form.DiagnosticConversationState==ConversationState.RECOVERY,"TTS error must enter visible recovery");
+                    Require(task.IsCompleted && !form.Visible && form.DiagnosticConversationState==ConversationState.HIDDEN,"TTS error must restore hidden standby");
                     Require(!form.DiagnosticMicrophoneOpen,"Error releases capture");form.DiagnosticCancel();Require(!form.Visible,"Explicit stop still works");form.Close();
                 }
-                output.AppendLine("Unavailable speech server leaves the orb visible with a tray error; explicit Stop hides it.");
+                output.AppendLine("Unavailable speech server reports a tray error and restores hidden standby; explicit Stop still works.");
             } else if (args[0] == "--pause-recognition-test") {
                 string first=Path.Combine(Path.GetDirectoryName(report),"unfinished.wav"),second=Path.Combine(Path.GetDirectoryName(report),"continuation.wav");
                 using(var speaker=new SpeechSynthesizer()) {
@@ -554,7 +608,7 @@ public static class Diagnostics
             } else if (args[0] == "--live-tts-test") {
                 using (var speech = new StreamingSpeech()) {
                     bool started = false; float peak = 0; var watch = Stopwatch.StartNew(); double first = -1;
-                    var task = speech.SpeakAsync("Hello, I am Shruti. Chloe is ready to speak with you.", CancellationToken.None);
+                    var task = speech.SpeakAsync("Hello, I am Shruti. Your alarm is set for tomorrow at seven in the morning. What would you like to do next?", CancellationToken.None);
                     while (!task.IsCompleted) {
                         if (speech.IsPlaying) { started = true; if (first < 0) first = watch.Elapsed.TotalSeconds; }
                         peak = Math.Max(peak, speech.Amplitude); Thread.Sleep(10);
@@ -562,7 +616,8 @@ public static class Diagnostics
                     task.GetAwaiter().GetResult();
                     Require(started && peak > 0.01f, "Live audio playback and output amplitude");
                     Require(!speech.IsPlaying, "Live audio cleanup");
-                    output.AppendLine("Live Inworld TTS-2 / Chloe MP3 playback passed. First playback: " + first.ToString("0.00") + " seconds. Output peak: " + peak.ToString("0.00") + ". Cleanup passed.");
+                    Require(speech.DiagnosticDecodedBytes>0 && speech.DiagnosticDeliveredBytes==speech.DiagnosticDecodedBytes,"Complete generated audio delivered");
+                    output.AppendLine("Configured voice live MP3 playback passed. First playback: " + first.ToString("0.00") + " seconds. Output peak: " + peak.ToString("0.00") + ". Complete audio delivery and cleanup passed. Human audibility requires confirmation.");
                 }
             } else if (args[0] == "--tts-test") {
                 using (var speech = new StreamingSpeech(new Uri("http://127.0.0.1:17862/"))) {

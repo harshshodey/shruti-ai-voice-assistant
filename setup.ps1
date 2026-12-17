@@ -15,6 +15,10 @@ function Get-CheckedFile([string]$url, [string]$destination, [string]$sha256) {
     Move-Item -LiteralPath $partialPath -Destination $destination -Force
 }
 if(-not $AudioDependenciesOnly){
+$wakeZip = Join-Path $cachePath 'whisper-bin-x64.zip'
+Get-CheckedFile 'https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip' $wakeZip 'ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b'
+Get-CheckedFile 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin' (Join-Path $modelsPath 'ggml-base.en.bin') 'a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002'
+Expand-Archive -LiteralPath $wakeZip -DestinationPath (Join-Path $runtimePath 'whisper') -Force
 $llamaZip = Join-Path $cachePath 'llama-runtime.zip'
 Get-CheckedFile 'https://github.com/ggml-org/llama.cpp/releases/download/b11510/llama-b11510-bin-win-cpu-x64.zip' $llamaZip 'e56a5c6713751e5b5943271558a8abe46e83e0602232ba32a71d2dea789d8fe9'
 Expand-Archive -LiteralPath $llamaZip -DestinationPath $runtimePath -Force
@@ -42,4 +46,4 @@ foreach ($package in $audioPackages) {
 }
 & (Join-Path $PSScriptRoot 'build.ps1')
 if($AudioDependenciesOnly){Write-Output 'Developer build ready. Model/native runtime files were not downloaded; full voice/local inference is not configured by this mode.'}
-else{Write-Output 'Ready. Use Start-Shruti.vbs (requires Node.js 22 or later). Configure the Inworld account credential first; microphone starts off.'}
+else{Write-Output 'Build complete. Install Heart with python -I tools/setup_heart.py before opening Start-Shruti.vbs. Wake microphone starts enabled.'}

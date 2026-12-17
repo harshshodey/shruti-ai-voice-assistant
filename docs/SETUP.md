@@ -2,7 +2,7 @@
 
 Use x64 Windows 10/11 with .NET Framework 4.8, Windows PowerShell and Node.js 22+. A normal desktop account, microphone permission and working audio output are required. Shruti has no installer, Windows service or startup task. It does not need administrator access for normal operation.
 
-Review `setup.ps1`. It downloads pinned llama.cpp, Qwen model weights, Vosk binaries/English model and NAudio packages over HTTPS and checks recorded SHA-256 hashes before extraction. The local Qwen weights alone exceed 1 GB; allow sufficient network traffic and disk space. Upstream downloads or checksums may become unavailable and must not be bypassed silently.
+Review `setup.ps1`. It downloads pinned llama.cpp, Qwen model weights, Whisper CPU and base.en for wake verification, Vosk binaries/English model and NAudio packages over HTTPS and checks recorded SHA-256 hashes before extraction. The local Qwen weights alone exceed 1 GB; allow sufficient network traffic and disk space. Upstream downloads or checksums may become unavailable and must not be bypassed silently.
 
 Run setup from PowerShell in the repository folder:
 
@@ -20,7 +20,9 @@ For a dependency-only developer build without downloading model/runtime files:
 
 That mode builds the program but does not provide offline speech recognition or Qwen runtime/model files. It is suitable only for dependency-light tests or development. Do not describe it as a working full installation.
 
-Configure `INWORLD_API_KEY` using the Windows User environment-variable dialog. The existing Inworld integration expects the complete provider-issued Base64 credential for HTTP Basic authentication. Do not add `Basic ` to the value yourself. Optional cloud-brain keys use their provider's normal key value. The `.env.example` file is a reference; the launcher does not automatically load `.env` files.
+For default local speech, install Python 3.12 x64 and run `python -I tools/setup_heart.py` from the project folder before launch. Wake listening is enabled by default. Turn it off from the tray to use only Left Alt.
+
+Only if selecting Inworld in voice-settings.json, configure `INWORLD_API_KEY` using the Windows User environment-variable dialog. The existing Inworld integration expects the complete provider-issued Base64 credential for HTTP Basic authentication. Do not add `Basic ` to the value yourself. Optional cloud-brain keys use their provider's normal key value. The `.env.example` file is a reference; the launcher does not automatically load `.env` files.
 
 Exit existing Shruti instances and reopen `Start-Shruti.vbs` after changing credentials. Restart older development tools if needed. The launcher starts a hidden Node server and the Windows app, and shuts down its owned server when the app exits. `Start-Shruti.cmd` is useful for diagnosing launcher failures. Starting `Shruti.exe` directly without the launcher does not configure the backend.
 

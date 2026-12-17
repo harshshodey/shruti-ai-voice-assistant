@@ -1,0 +1,9 @@
+# Heart local voice
+
+Install Python 3.12 x64. After setup.ps1, run `python -I tools/setup_heart.py` in the same folder. This verifies the model and voices against recorded hashes and installs Python packages into a separate environment. If a checksum fails, leave the files unused and check their source. `voice-settings.json` now selects `Heart`. Set Provider to `Inworld` and restart through Start-Shruti.vbs to explicitly return to the original Chloe service. There is no automatic provider fallback.
+
+Heart uses the separate Kokoro ONNX 0.4.9 Python environment at runtime/kokoro-python and models/kokoro. Voice is af_heart, English, speaking speed 0.96, with local processing. The authenticated loopback companion starts a bounded local worker per speech request. It passes text through stdin, removes provider keys from the child environment, returns MP3 chunks through the existing C# playback/meter/orb pipeline, and kills the worker on cancellation. No personal speech files are created. Network services and API credits are not required for Heart synthesis after installation.
+
+The runtime and model files are local dependencies, ignored by Git, not bundled in source. See LOCAL_VOICE_AUDITION.md for upstream model provenance and license notes. A fresh checkout must install those dependencies before selecting Heart. Full reproducible distribution setup remains outstanding; do not label a source-only checkout as ready to run offline without the dependencies.
+
+Real test: fresh local synthesis through the protected companion and existing C# Windows playback succeeded. First playback began after 5.58 seconds; measured peak 0.78, all decoded audio delivered, resources cleaned up. This confirms playback API delivery, not a human hearing test or a physical voice-interruption test. Existing backend tests: 21 passed. First-generation latency can vary with text length and machine load.

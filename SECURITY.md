@@ -6,7 +6,7 @@ Provider credentials belong in Windows User environment variables. The launcher 
 
 The companion binds only to `127.0.0.1`. It rejects browser origins, checks the loopback Host and desktop headers, limits input and concurrency, and sanitizes errors. Follow the local-session authentication requirements described in the architecture guide. Do not expose this service through a tunnel or reverse proxy.
 
-Recognized text and included active history leave the device when a cloud brain is explicitly selected. Generated reply text goes to Inworld for speech even with local Qwen. Review provider terms before sending sensitive information. This project does not promise zero retention, unlimited availability or free hosted service.
+Recognized text and included active history leave the device when a cloud brain is explicitly selected. Heart runs locally. Selecting Inworld sends generated reply text to that service even with local Qwen. Review provider terms before sending sensitive information. This project does not promise zero retention, unlimited availability or free hosted service.
 
 Desktop actions are fixed and validated. No arbitrary model text is executed as shell code. Requests and speech must be cancellable; malformed/incomplete answers are rejected before playback.
 

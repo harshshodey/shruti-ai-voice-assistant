@@ -1,0 +1,13 @@
+{
+  "Enabled": true,
+  "Phrases": [
+    "hey shruti",
+    "hello shruti",
+    "okay shruti",
+    "ok shruti"
+  ],
+  "Culture": "en-US",
+  "Confidence": 0.72,
+  "WordConfidence": 0.65,
+  "CooldownSeconds": 1.5
+}

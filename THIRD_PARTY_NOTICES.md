@@ -1,5 +1,9 @@
 # Third-party notices
 
+Large textbook extraction uses [pypdfium2](https://pypi.org/project/pypdfium2/5.15.2/) 5.15.2 with PDFium, installed separately. Retain the distribution's bundled licenses and third-party notices. The application source license does not cover this runtime or the user's textbooks.
+
+Optional PDF study uses [pypdf](https://pypi.org/project/pypdf/7.3.1/) 7.3.1 (BSD-3-Clause), installed separately. Keep the LICENSE in the installed distribution's licenses folder.
+
 Shruti's original source is MIT licensed. This source distribution does not
 redistribute model weights or downloaded dependency binaries. Setup obtains
 unmodified upstream components under the licenses below. Retain the supplied
@@ -10,6 +14,8 @@ is included. The orb is rendered by the project's original C# drawing code,
 without downloaded artwork or a proprietary logo asset.
 
 ## Local AI components
+
+- Optional local vision uses [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) under Apache 2.0, via [Unsloth GGUF files](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0). `Setup-Vision.ps1` downloads the Q4_K_M model and F16 image projector separately. Neither is included in this source distribution.
 
 - **llama.cpp b11510**, official Windows CPU build, MIT license: https://github.com/ggml-org/llama.cpp/releases/tag/b11510
   - Archive: llama-b11510-bin-win-cpu-x64.zip
@@ -40,3 +46,19 @@ Vosk checksums were recorded from the HTTPS downloads for reproducible setup; no
 - NAudio 2.2.1 (Core, WinMM, Wasapi), MIT: https://github.com/naudio/NAudio/tree/v2.2.1. License: licenses/NAudio-LICENSE.txt. Pinned NuGet archive hashes are recorded in setup.ps1. Core/WinMM provide playback; Wasapi supports diagnostic fixture encoding.
 - Inworld TTS-2 is an external hosted service, not bundled open-source model weights. Account terms apply.
 - Node.js 22+ runs the local companion; use your installed distribution and its license.
+
+## Unreleased local wake recognition
+
+System.Speech/SAPI and the installed Windows English recognition engine are operating-system components used for the custom wake grammar; they are not redistributed or licensed as Shruti code. No third-party wake model/library is bundled. Vosk remains the question recognizer. See [Microsoft’s audio-stream recognition API](https://learn.microsoft.com/en-us/dotnet/api/system.speech.recognition.speechrecognitionengine.setinputtoaudiostream) and [Vosk vocabulary adaptation](https://alphacephei.com/vosk/lm).
+
+## Weather data service
+
+The optional weather action uses Open-Meteo hosted geocoding and forecast APIs. No weather dataset or service implementation is bundled. Forecast data are supplied under CC BY 4.0; spoken forecasts identify Open-Meteo as their source. Free hosted API access is limited to eligible non-commercial use and rate limits. Commercial users must review the provider terms separately. Documentation and attribution: https://open-meteo.com/en/docs and https://open-meteo.com/en/terms . These data/service terms do not change the MIT license of Shruti original code.
+
+Optional whisper.cpp and Whisper model weights use the MIT license. Obtain whisper.cpp Windows binaries from https://github.com/ggml-org/whisper.cpp/releases/tag/b5907 and the base.en model from https://huggingface.co/ggerganov/whisper.cpp. The project does not bundle these downloaded files in source releases. Preserve the upstream license when packaging a runtime. Whisper recognizes speech locally.
+
+The optional GPU transcription runtime is the upstream b5907 whisper-bin-win-cuda-12.4.0-x64.zip release from https://github.com/ggml-org/whisper.cpp/releases/tag/b5907. CUDA/cuBLAS components remain subject to NVIDIA's terms and must not be relabeled as MIT. The local runtime is excluded from the source repository and no binary redistribution is made by this change. The quantized Whisper large-v3-turbo model is from https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-large-v3-turbo-q5_0.bin. Retain upstream notices when distributing components.
+
+## Local Heart speech
+
+See [Kokoro provenance and hashes](docs/LOCAL_VOICE_AUDITION.md). Kokoro ONNX, models, voice files, ONNX Runtime, SoundFile, eSpeak NG and Python dependencies are installed separately. Their own licenses and terms apply. No runtime, model, sample or voice pack is redistributed.

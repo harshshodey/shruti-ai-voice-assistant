@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+Adds local Heart speech, wake listening, family contact aliases, scheduling, study tools and desktop actions. See [verification and limits](docs/RC.md).
+
+## Unreleased — local wake feature branch
+
+- Route natural timer forms and all configured wake prefixes to the timer handler rather than conversational advice.
+- Add local Windows-account-encrypted mother/father/best-friend name storage, recall and deletion, excluded from AI history.
+- Add Spotify/YouTube Music opening/search with truthful playback limitations and explicit unconnected-call/message responses.
+- Add action-routing, encrypted-persistence, actual-Vosk timer and real countdown/fresh-Chloe diagnostics. These changes remain unreleased; human microphone acceptance is separate.
+
+- Add offline Windows custom-grammar wake activation for Hey/Hello/Hi Shruti; keep Vosk for questions.
+- Preserve immediate questions with bounded PCM replay and one microphone ownership gate.
+- Add a persistent tray privacy toggle, active/playback/lock suppression, cooldown and bounded failure retries.
+- Detect microphone stalls; retain Left Alt, the existing orb, timing, selected brain and Chloe voice.
+- Add wake policy, native stream, controls, recognition, hardware and live-pipeline diagnostics. Not included in public v0.1.0; human acceptance pending.
+
+### Conversation reliability fixes
+
+- Discard unaccepted partial transcripts and require finalized confident speech for interruptions.
+- Reject actual playback echo before Vosk, including pre-roll, and bound empty follow-up handling.
+- Guard session ownership, restore standby after errors, reject incomplete local replies and MP3 frames.
+- Improve local instructions, recent-context attention and general duration arithmetic grounding.
+- Add controlled echo, timeout, stale-response, speech-validation and complete live playback diagnostics. See [details](docs/CONVERSATION_FIXES.md); human room/accent acceptance remains separate.
+
 ## 0.1.0 — 2026-10-16
 
 First source release of Shruti's existing Windows Forms assistant.

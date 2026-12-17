@@ -23,6 +23,8 @@ public sealed class SpeechTurn
             throw new InvalidOperationException("EndOfUtteranceSilenceSeconds must be between 1 and 300.");
     }
     public const double FollowupSeconds=8;
+    public const double InitialListenSeconds=12;
+    public bool EmptyInitialTurnExpired(double elapsed) { return elapsed>=InitialListenSeconds && Text.Length==0; }
     readonly List<string> segments=new List<string>();
     string partial="";
     double lastActivity;
@@ -30,6 +32,7 @@ public sealed class SpeechTurn
     public bool SegmentFinalized { get; private set; }
     public double LastSpeechTime { get { return lastActivity; } }
     bool submitted;
+    bool finalAccepted;
     public string Text { get { return string.Join(" ",segments.Concat(string.IsNullOrWhiteSpace(partial)?new string[0]:new[]{partial})).Trim(); } }
     public void Observe(double now,bool voice,string segment,string nextPartial) {
         SegmentFinalized=!string.IsNullOrWhiteSpace(segment);
@@ -46,38 +49,69 @@ public sealed class SpeechTurn
         return Silence(now)>=EndOfUtteranceSilenceSeconds;
     }
     public bool TrySubmit(double now,bool manual) {
-        if(submitted || Text.Length==0 || (!manual && !ShouldSubmit(now)))return false;
+        if(submitted || Text.Length==0 || (segments.Count==0 && !finalAccepted) || (!manual && !ShouldSubmit(now)))return false;
         submitted=true;return true;
     }
     public bool FollowupExpired(double now) { return !Started && now>=FollowupSeconds; }
     public string Finish(string finalSegment) {
         // FinalResult replaces the live partial; previously finalized segments remain intact.
-        if(!string.IsNullOrWhiteSpace(finalSegment))partial=finalSegment.Trim();
+        // A rejected/empty final result invalidates the live hypothesis; it is not accepted speech.
+        partial=(finalSegment??"").Trim();
+        finalAccepted=partial.Length>0;
         return Text;
     }
 }
 
-// Energy-based VAD with a quiet noise floor and sustained onset; Vosk words also signal speech.
+// Stateful second-order Butterworth high-pass for 16 kHz mono input. Keep
+// raw frames for playback echo comparison and the wake-to-command handoff.
+internal sealed class SpeechFilter {
+    static readonly double k=Math.Tan(Math.PI*100/16000);
+    static readonly double b=1/(1+Math.Sqrt(2)*k+k*k);
+    static readonly double a1=2*(k*k-1)*b,a2=(1-Math.Sqrt(2)*k+k*k)*b;
+    double x1,x2,y1,y2;
+    internal byte[] Process(byte[] input) {
+        var output=new byte[input.Length];
+        for(int i=0;i+1<input.Length;i+=2) {
+            double x=BitConverter.ToInt16(input,i);
+            double y=b*(x-2*x1+x2)-a1*y1-a2*y2;
+            x2=x1;x1=x;y2=y1;y1=y;
+            int s=(int)Math.Max(-32768,Math.Min(32767,Math.Round(y)));
+            output[i]=(byte)s;output[i+1]=(byte)(s>>8);
+        }
+        return output;
+    }
+}
+
+// Energy-based VAD with a quiet noise floor and sustained onset.
 public sealed class SpeechActivity
 {
-    double floor=0.002, sustained, previousRms, stableSeconds;
+    double floor=0.002, sustained, previousRms, stableSeconds,elapsed,initialPeak;
     bool initialized;
     public bool Candidate { get; private set; }
     public double Rms { get; private set; }
+    // A short first word can end before the energy detector has calibrated.
+    // Require a finalized high-confidence decoder result as independent evidence.
+    internal bool ConfirmEarlyWord(string segment,double confidence) {
+        return elapsed<=2 && initialPeak>=0.008 && !string.IsNullOrWhiteSpace(segment) && confidence>=0.85 && confidence<=1;
+    }
     public bool Observe(byte[] pcm) {
         double sum=0;int samples=pcm.Length/2;
         for(int i=0;i+1<pcm.Length;i+=2) { double value=BitConverter.ToInt16(pcm,i)/32768.0;sum+=value*value; }
         double rms=Math.Sqrt(sum/Math.Max(1,samples));
         Rms=rms;
-        // Start from the actual room level rather than flagging a steady noisy room as new speech.
-        // Vosk word progress independently detects speech that begins in this first buffer.
+        if(elapsed<0.5)initialPeak=Math.Max(initialPeak,rms);
+        // A first frame can already be speech. Adapt quickly down to a quieter
+        // room, or use a changing envelope as evidence of immediate speech.
         if(!initialized) { initialized=true;floor=Math.Max(0.002,rms);previousRms=rms;Candidate=false;return false; }
         double duration=samples/16000.0;
+        elapsed+=duration;
         // Steady fan/hum must become the noise floor rather than permanent speech.
         stableSeconds=Math.Abs(rms-previousRms)<Math.Max(0.001,previousRms*0.12)?stableSeconds+duration:0;
+        if(rms<floor*0.55)floor=Math.Max(0.002,rms);
+        else if(elapsed<=0.5 && rms>floor*1.8)floor=0.002;
         previousRms=rms;
         if(stableSeconds>0.7)floor=floor*0.8+rms*0.2;
-        Candidate=rms>Math.Max(0.006,floor*2.5);
+        Candidate=rms>Math.Max(0.0045,floor*2.25);
         sustained=Candidate?sustained+samples/16000.0:0;
         if(!Candidate)floor=floor*0.95+rms*0.05;
         return sustained>=0.15;
@@ -90,6 +124,7 @@ public sealed class BargeInGate {
     readonly string reply;
     static readonly HashSet<string> filler=new HashSet<string>("a an the is are was were be been it that this in on at to of for and or with i you me my your please no yes".Split(' '));
     double sustained,lastVoice=double.NegativeInfinity,distinctSince=double.NaN;
+    readonly Queue<Tuple<double,double>> voicedFrames=new Queue<Tuple<double,double>>();
     public BargeInGate(string answer) {reply=Normalize(answer);replyWords=new HashSet<string>(reply.Split(' ').Select(EchoWord));}
     static string Normalize(string text) {return System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace((text??"").ToLowerInvariant(),"[^a-z0-9 ]"," ")," +"," ").Trim();}
     // Used only for echo comparison. Never alter the actual recognized request.
@@ -106,16 +141,24 @@ public sealed class BargeInGate {
         return (" "+reply+" ").Contains(" "+clean+" ") ||
             (content.Length>0 && content.Count(w=>replyWords.Contains(w))>=(int)Math.Ceiling(content.Length*0.65));
     }
-    public bool Observe(double now,double duration,bool voice,double rms,string recognized) {
-        if(voice && rms>=0.008) {sustained+=duration;lastVoice=now;}
-        else if(now-lastVoice>0.8)sustained=0;
+    internal string Evidence(double now) {return "voice_age_s="+(now-lastVoice).ToString("F2",System.Globalization.CultureInfo.InvariantCulture)+" sustained_s="+sustained.ToString("F2",System.Globalization.CultureInfo.InvariantCulture);}
+    public bool Observe(double now,double duration,bool voice,double rms,string recognized,bool finalized=true,bool acousticEcho=false) {
+        // VAD syllable gaps and the final endpoint pause must not discard an otherwise valid utterance.
+        // Only non-echo voiced frames contribute; the rolling window bounds old evidence.
+        if(!acousticEcho && voice && rms>=0.005){voicedFrames.Enqueue(Tuple.Create(now,duration));lastVoice=now;}
+        while(voicedFrames.Count>0 && now-voicedFrames.Peek().Item1>5)voicedFrames.Dequeue();
+        sustained=voicedFrames.Sum(frame=>frame.Item2);
+        if(acousticEcho)return false;
         string clean=Normalize(recognized);
-        bool stop=clean=="stop" && !IsEcho(clean);
+        bool stop=System.Text.RegularExpressions.Regex.IsMatch(clean,@"^(?:(?:stop|wait|pause|quiet)(?: shruti)? ?)+$") && !IsEcho(clean);
         int novel=clean.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries).Where(w=>!filler.Contains(w)).Select(EchoWord).Distinct().Count(w=>!replyWords.Contains(w));
         bool distinct=stop || (novel>=2 && !IsEcho(clean));
-        if(!distinct || now-lastVoice>0.8)distinctSince=double.NaN;
+        if(!distinct || now-lastVoice>1.5)distinctSince=double.NaN;
         else if(double.IsNaN(distinctSince))distinctSince=now;
-        return sustained>=0.4 && now-lastVoice<=0.8 && distinct && now-distinctSince>=0.2;
+        // A confident final result appears for one frame only. Requiring it
+        // to persist until the next frame loses short commands like "stop".
+        return sustained+0.0001>=(stop?0.1:0.3) && now-lastVoice<=1.5 && distinct &&
+            (finalized || now-distinctSince+0.0001>=(stop?0.1:0.2));
     }
 }
 

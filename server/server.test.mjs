@@ -17,6 +17,14 @@ async function withServer(options, run) {
   finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 }
 const headers = { 'Content-Type': 'application/json', 'X-Shruti-Client': 'winforms-v1' };
+test('private inbox speech cannot use the cloud voice', async () => {
+  let calls = 0;
+  await withServer({apiKey:'test',fetchImpl:async()=>{calls++;throw Error('unexpected');}},async url=>{
+    const r=await fetch(url+'/tts-local',{method:'POST',headers,body:JSON.stringify({text:'sample'})});
+    assert.equal(r.status,403);
+    assert.equal(calls,0);
+  });
+});
 const post = (url, text, options = {}) => fetch(url + '/tts', { method: 'POST', headers, body: JSON.stringify({ text }), ...options });
 
 test('NDJSON tolerates split bytes, CRLF, metadata, and final line without newline', async () => {

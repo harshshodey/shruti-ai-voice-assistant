@@ -18,20 +18,29 @@ public sealed class OfflineSpeech : IDisposable
     [DllImport("libvosk.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr vosk_recognizer_final_result(IntPtr recognizer);
     [DllImport("libvosk.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr vosk_recognizer_partial_result(IntPtr recognizer);
     [DllImport("libvosk.dll", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_recognizer_reset(IntPtr recognizer);
+    [DllImport("libvosk.dll", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_recognizer_set_words(IntPtr recognizer,int words);
     [DllImport("libvosk.dll", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_set_log_level(int level);
     static readonly object modelSync=new object();
     static IntPtr cachedModel;
     static int modelUsers;
     static bool releaseRequested;
     IntPtr model, recognizer;
+    public double LastConfidence {get {return lastConfidence;}}
     public static void PrepareModel() {
         lock(modelSync) {
             if(cachedModel!=IntPtr.Zero)return;
-            string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"models","vosk-model-small-en-us-0.15");
+            string directory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"models");
+            string selected=Directory.Exists(Path.Combine(directory,"vosk-model-small-en-us-0.15"))?"vosk-model-small-en-us-0.15":"vosk-model-en-us-0.22-lgraph";
+            string configured=Environment.GetEnvironmentVariable("SHRUTI_VOSK_MODEL");
+            if(!string.IsNullOrWhiteSpace(configured)) {
+                if(configured!="vosk-model-en-us-0.22-lgraph" && configured!="vosk-model-small-en-us-0.15")throw new InvalidOperationException("The configured Vosk model is unsupported.");
+                selected=configured;
+            }
+            string path=Path.Combine(directory,selected);
             if(!Directory.Exists(path))throw new InvalidOperationException("The offline English speech model is missing. Keep the models folder beside Shruti.exe.");
             vosk_set_log_level(-1);cachedModel=vosk_model_new(Encoding.UTF8.GetBytes(path+"\0"));
             if(cachedModel==IntPtr.Zero)throw new InvalidOperationException("The offline speech model could not load.");
-            releaseRequested=false;SessionLog.Write("vosk_model=small_en_us_0_15 cached=true sample_rate=16000");
+            releaseRequested=false;SessionLog.Write("vosk_model="+selected+" cached=true sample_rate=16000");
         }
     }
     public static void ReleaseModelCache() {
@@ -43,6 +52,7 @@ public sealed class OfflineSpeech : IDisposable
             lock(modelSync){PrepareModel();model=cachedModel;modelUsers++;}
             recognizer = vosk_recognizer_new(model, 16000);
             if (recognizer == IntPtr.Zero) throw new InvalidOperationException("The speech recognizer could not start.");
+            vosk_recognizer_set_words(recognizer,1);
         } catch { Dispose(); throw; }
     }
     static string TextResult(IntPtr pointer, string field = "text")
@@ -58,11 +68,30 @@ public sealed class OfflineSpeech : IDisposable
         int state = vosk_recognizer_accept_waveform(recognizer, bytes, bytes.Length);
         if (state < 0) throw new InvalidOperationException("Offline speech decoding failed.");
         if(state!=1)return "";
-        string text=TextResult(vosk_recognizer_result(recognizer));SessionLog.Write("vosk=result characters="+text.Length);return text;
+        string text=AcceptedResult(vosk_recognizer_result(recognizer));SessionLog.Write("vosk=result characters="+text.Length);return text;
     }
-    public string Finish() { string text=TextResult(vosk_recognizer_final_result(recognizer));SessionLog.Write("vosk=final_result characters="+text.Length);return text; }
+    string AcceptedResult(IntPtr pointer) {
+        int length=0;while(Marshal.ReadByte(pointer,length)!=0)length++;
+        var bytes=new byte[length];Marshal.Copy(pointer,bytes,0,length);
+        return AcceptedTranscript(Encoding.UTF8.GetString(bytes),out lastConfidence);
+    }
+    double lastConfidence;
+    internal static string AcceptedTranscript(string json,out double confidence) {
+        confidence=0;var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(json);
+        object value,items;if(!data.TryGetValue("text",out value) || !(value is string) || !data.TryGetValue("result",out items))return "";
+        var words=items as System.Collections.IList;if(words==null || words.Count==0)return "";
+        double sum=0;int reliable=0;
+        foreach(var item in words) {
+            var word=item as Dictionary<string,object>;object raw;if(word==null || !word.TryGetValue("conf",out raw))return "";
+            double c=Convert.ToDouble(raw,System.Globalization.CultureInfo.InvariantCulture);if(double.IsNaN(c) || c<0 || c>1)return "";
+            sum+=c;if(c>=0.6)reliable++;
+        }
+        confidence=sum/words.Count;
+        return confidence>=0.65 && reliable*2>=words.Count?((string)value).Trim():"";
+    }
+    public string Finish() { string text=AcceptedResult(vosk_recognizer_final_result(recognizer));SessionLog.Write("vosk=final_result characters="+text.Length);return text; }
     public string Partial() { return TextResult(vosk_recognizer_partial_result(recognizer), "partial"); }
-    public void Reset() { vosk_recognizer_reset(recognizer); }
+    public void Reset() { vosk_recognizer_reset(recognizer);lastConfidence=0; }
     public void Dispose()
     {
         if (recognizer != IntPtr.Zero) { vosk_recognizer_free(recognizer); recognizer = IntPtr.Zero; }
@@ -179,9 +208,11 @@ public sealed class Microphone : IDisposable
     }
     public byte[] Read(CancellationToken token)
     {
+        var waiting=System.Diagnostics.Stopwatch.StartNew();
         while (true) {
             token.ThrowIfCancellationRequested();
             byte[] bytes=TryReadReady();if(bytes!=null)return bytes;
+            if(waiting.Elapsed.TotalSeconds>5)throw new InvalidOperationException("The microphone stopped delivering audio. Check its connection and Windows microphone access, then retry with Left Alt or turn wake listening off and on.");
             Thread.Sleep(10);
         }
     }

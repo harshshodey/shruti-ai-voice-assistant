@@ -10,6 +10,7 @@ public sealed class LeftAltHook : IDisposable
     IntPtr hook;
     readonly LeftAltGesture gesture = new LeftAltGesture();
     public event Action Activated;
+    public event Action<int> PhysicalKeyDown;
     [StructLayout(LayoutKind.Sequential)] struct KeyData { public uint Key, Scan, Flags, Time; public UIntPtr Extra; }
     [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetWindowsHookEx(int id, HookProc proc, IntPtr module, uint thread);
     [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr handle);
@@ -31,6 +32,9 @@ public sealed class LeftAltHook : IDisposable
             int kind = message.ToInt32();
             if (kind == 0x100 || kind == 0x104 || kind == 0x101 || kind == 0x105) {
                 var key = (KeyData)Marshal.PtrToStructure(data, typeof(KeyData));
+                if((key.Flags & 0x10)==0 && (kind==0x100 || kind==0x104)) {
+                    var down=PhysicalKeyDown;if(down!=null)down((int)key.Key);
+                }
                 if ((key.Flags & 0x10)==0 && gesture.Feed((int)key.Key, kind == 0x100 || kind == 0x104)) {
                     var handler = Activated; if (handler != null) handler();
                 }

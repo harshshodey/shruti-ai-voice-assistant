@@ -1,75 +1,97 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
 public enum AssistantState { IDLE, LISTENING, THINKING, SPEAKING }
 
-// Evolved original layered-light renderer; no labels, contours, or decorative orbit.
+// The colored folds are generated on a spherical surface in desktop coordinates.
 public sealed class AssistantOrb : Control
 {
     readonly Timer animation = new Timer { Interval=50 };
     readonly Stopwatch clock=Stopwatch.StartNew();
     double previous, phase;
     float level, target, expansion, speed=0.22f;
-    Color tint=Color.FromArgb(60,213,217);
+    readonly int[] palette = new int[256];
+    static readonly float[] waves = MakeWaves();
+    int[] pixelsBuffer;
+    static float[] MakeWaves() {
+        var table = new float[4096];
+        for (int i=0;i<table.Length;i++) table[i]=(float)Math.Sin(i*2*Math.PI/table.Length);
+        return table;
+    }
+    static float Wave(float angle) { return waves[((int)(angle*651.89865f)) & 4095]; }
+    static float Clamp(float value) { return Math.Max(0,Math.Min(1,value)); }
+    static int Blend(int a,int b,float t) {
+        int red=(int)(((a>>16)&255)*(1-t)+((b>>16)&255)*t);
+        int green=(int)(((a>>8)&255)*(1-t)+((b>>8)&255)*t);
+        int blue=(int)((a&255)*(1-t)+(b&255)*t);
+        return (red<<16)|(green<<8)|blue;
+    }
     AssistantState state;
     public AssistantState State { get { return state; } }
     public float SmoothedAmplitude { get { return level; } }
     public AssistantOrb() {
         SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
+        int[] stops={0xef4fbd,0xd56bc7,0xb192d4,0xa1bce9,0x83ebef};
+        for(int i=0;i<256;i++) {
+            float at=i*(stops.Length-1)/255f;
+            int k=Math.Min(stops.Length-2,(int)at);
+            palette[i]=Blend(stops[k],stops[k+1],at-k);
+        }
         animation.Tick += delegate { Invalidate(); }; animation.Start();
     }
     public void UseExternalClock() { animation.Stop(); }
     public void SetActivity(AssistantState next,float amplitude) { state=next; target=Math.Max(0,Math.Min(1,amplitude)); }
-    static Color Mix(Color a,Color b,float t) { return Color.FromArgb((int)(a.R+(b.R-a.R)*t),(int)(a.G+(b.G-a.G)*t),(int)(a.B+(b.B-a.B)*t)); }
     void Advance() {
         double now=clock.Elapsed.TotalSeconds,dt=Math.Min(0.12,Math.Max(0.001,now-previous)); previous=now;
         level+=(target-level)*(float)(1-Math.Exp(-dt/(target>level?0.065:0.32)));
         float size=state==AssistantState.IDLE?0:state==AssistantState.THINKING?0.07f:0.13f;
         expansion+=(size-expansion)*(float)(1-Math.Exp(-dt/0.4));
         speed+=((state==AssistantState.THINKING?0.9f:0.22f)-speed)*(float)(1-Math.Exp(-dt/0.6)); phase+=dt*speed;
-        Color wanted=state==AssistantState.THINKING?Color.FromArgb(130,112,235):state==AssistantState.LISTENING?Color.FromArgb(55,235,210):state==AssistantState.SPEAKING?Color.FromArgb(77,168,252):Color.FromArgb(60,213,217);
-        tint=Mix(tint,wanted,(float)(1-Math.Exp(-dt/0.45)));
-    }
-    static void Glow(Graphics g,float x,float y,float r,Color color,int alpha) {
-        using(var path=new GraphicsPath()) { path.AddEllipse(x-r,y-r,r*2,r*2);
-            using(var brush=new PathGradientBrush(path)) { brush.CenterColor=Color.FromArgb(alpha,color); brush.SurroundColors=new[]{Color.FromArgb(0,color)}; g.FillPath(brush,path); }
-        }
     }
     public Bitmap Render(int pixels) {
-        Advance(); var bitmap=new Bitmap(pixels,pixels,PixelFormat.Format32bppPArgb);
-        using(var g=Graphics.FromImage(bitmap)) {
-            g.Clear(Color.Transparent); g.SmoothingMode=SmoothingMode.AntiAlias; g.CompositingQuality=CompositingQuality.HighQuality;
-            // 200 logical pixel canvas gives a ~116 px idle sphere, room for its soft glow.
-            float r=pixels*0.29f*(1+expansion+level*0.09f+0.018f*(float)Math.Sin(previous*1.2));
-            float x=pixels/2f,y=pixels/2f+(float)Math.Sin(previous*0.65)*pixels*0.007f;
-            Glow(g,x,y,r*1.48f,tint,(int)(40+level*18));
-            using(var circle=new GraphicsPath()) {
-                circle.AddEllipse(x-r,y-r,r*2,r*2);
-                using(var body=new PathGradientBrush(circle)) {
-                    body.CenterPoint=new PointF(x-r*0.32f,y-r*0.36f);
-                    body.CenterColor=Color.FromArgb(240,31,99,133); body.SurroundColors=new[]{Color.FromArgb(228,7,19,45)};
-                    g.FillPath(body,circle);
-                }
-                var saved=g.Save();g.SetClip(circle,CombineMode.Intersect);
-                for(int i=0;i<7;i++) {
-                    double a=phase*(1+i*0.07)+i*1.73;
-                    float px=x+(float)Math.Cos(a)*r*0.48f,py=y+(float)Math.Sin(a*1.19)*r*0.48f;
-                    Glow(g,px,py,r*(0.66f+0.06f*(float)Math.Sin(a)),i%3==0?Color.FromArgb(160,95,231):i%3==1?tint:Color.FromArgb(46,144,233),115);
-                }
-                // Wide translucent currents produce volume without visible waveform strokes.
-                for(int i=0;i<3;i++) {
-                    var layer=g.Save(); g.TranslateTransform(x,y);g.RotateTransform((float)(phase*22+i*65));g.ScaleTransform(1,0.38f);
-                    Glow(g,-r*0.16f,r*0.45f*(float)Math.Sin(phase+i),r*0.92f,i==1?Color.FromArgb(153,105,234):tint,65);g.Restore(layer);
-                }
-                Glow(g,x-r*0.36f,y-r*0.44f,r*0.58f,Color.FromArgb(194,246,255),98);
-                Glow(g,x+r*0.55f,y+r*0.45f,r*0.55f,Color.FromArgb(65,62,171),70);
-                g.Restore(saved);
+        Advance();
+        var bitmap=new Bitmap(pixels,pixels,PixelFormat.Format32bppPArgb);
+        if(pixelsBuffer==null || pixelsBuffer.Length!=pixels*pixels) pixelsBuffer=new int[pixels*pixels];
+        else Array.Clear(pixelsBuffer,0,pixelsBuffer.Length);
+        float t=(float)phase*2.7f;
+        float radius=pixels*0.35f*(1+expansion+level*0.09f+0.014f*Wave((float)previous*1.2f));
+        float cx=pixels*0.5f, cy=cx+pixels*0.006f*Wave((float)previous*0.65f);
+        float angle=0.3f+1.25f*Wave(t*0.66f);
+        float sin=Wave(angle),cos=Wave(angle+1.5708f);
+        float feather=Math.Max(1.25f,radius*0.027f);
+        for(int row=Math.Max(0,(int)(cy-radius-1));row<Math.Min(pixels,cy+radius+1);row++) {
+            float y=(row+0.5f-cy)/radius;
+            for(int col=Math.Max(0,(int)(cx-radius-1));col<Math.Min(pixels,cx+radius+1);col++) {
+                float x=(col+0.5f-cx)/radius;
+                float depth=1-x*x-y*y;
+                if(depth<=0) continue;
+                float z=(float)Math.Sqrt(depth);
+                float u=x*cos+y*sin, v=y*cos-x*sin;
+                // Depth bends each fold around the rim; two traveling waves change its width.
+                float ripple=Wave(u*3.1f+t)+0.36f*Wave(5*u-1.2f*t);
+                float fold=Wave(5.3f*v+1.6f*ripple+1.8f*z+t*0.76f);
+                float color=Clamp(0.5f+0.44f*fold+0.12f*Wave(3*u-t+2*z));
+                int surface=palette[(int)(255*color)];
+                // A drifting fold exposes the pale inner shell near the poles.
+                float edge=Math.Abs(y+0.19f*ripple+0.12f*Wave(x*4-t))-0.77f;
+                float opening=Clamp(edge*8+0.4f);
+                opening=opening*opening*(3-2*opening);
+                int shell=y<0?Blend(0xee60c7,0xfff6fb,Clamp((1+y)*3.8f)):
+                              Blend(0x9bf6f4,0xf4ffff,Clamp((1-y)*3.4f));
+                int rgb=Blend(surface,shell,opening);
+                rgb=Blend(rgb,0xffecff,0.22f*(1-z)*(1-z));
+                int alpha=(int)(255*Clamp(depth*radius/(2*feather)));
+                pixelsBuffer[row*pixels+col]=(alpha<<24)|((((rgb>>16)&255)*alpha/255)<<16)|
+                    ((((rgb>>8)&255)*alpha/255)<<8)|((rgb&255)*alpha/255);
             }
         }
+        var data=bitmap.LockBits(new Rectangle(0,0,pixels,pixels),ImageLockMode.WriteOnly,bitmap.PixelFormat);
+        try { Marshal.Copy(pixelsBuffer,0,data.Scan0,pixelsBuffer.Length); }
+        finally { bitmap.UnlockBits(data); }
         return bitmap;
     }
     protected override void OnPaint(PaintEventArgs e) {
