@@ -152,7 +152,7 @@ internal sealed class ShrutiSheet:Form {
         var done=ButtonFor("Done",Width-U(134),Height-U(63),102,40,true);
         done.DialogResult=DialogResult.OK;AcceptButton=done;CancelButton=done;
         var close=ButtonFor("×",Width-U(60),U(15),32,32,false);close.AccessibleName="Close";close.DialogResult=DialogResult.Cancel;
-        if(heading!="Voice guide"){
+        if(heading!="Voice guide" && !heading.StartsWith("Step ")){
             var guide=ButtonFor("Voice guide",U(32),Height-U(63),113,40,false);
             guide.Click+=delegate{Guide();};
         }
@@ -187,6 +187,47 @@ internal sealed class ShrutiSheet:Form {
     protected override void Dispose(bool disposing){
         base.Dispose(disposing);
         if(disposing){title.Dispose();caption.Dispose();copy.Dispose();lead.Dispose();}
+    }
+    internal static ShrutiSheet Lesson(int page){
+        ShrutiSheet f;
+        if(page==0) f=new ShrutiSheet("Step 1   Meet Shruti",
+            "Try your first request","After finishing this guide, tap Left Alt once. When the pink orb appears, say “Set a timer for ten seconds.”",
+            "Wait for the reply","Pause for about three seconds. No second keypress is needed. Press any key to silence the timer when it rings.",
+            "Wake by voice","Say “Hey Shruti” instead of pressing Alt. Wake listening uses your microphone locally and is on by default after startup.");
+        else if(page==1) f=new ShrutiSheet("Step 2   Find your controls",
+            "Open the menu","Click the up arrow near the Windows clock. Right-click the pink orb. If it is already beside the clock, right-click it there.",
+            "Microphone","Choose Settings → Wake listening to switch hands-free listening off or on. Left Alt still works when wake listening is off.",
+            "Check a request","Press Ctrl + Shift + F12 to see what Shruti heard and how it replied. Choose Stop in the tray to stop a reply, or Exit to close Shruti.");
+        else f=new ShrutiSheet("Step 3   Try a task",
+            "Everyday tasks","“Open Calculator.”\n“Remind me every Thursday to water my plants.”",
+            "Study and remember","“Explain a variable in programming.”\n“Remember my favourite colour is green.”",
+            "Before using connected apps","WhatsApp calls and messages can go out immediately. Email opens for review. Cloud providers receive text when selected.",
+            "Come back anytime","Right-click the tray orb → Getting started. Choose Voice guide for more examples.");
+        var done=(Button)f.AcceptButton;
+        done.Text=page==2?"Finish":"Next";
+        f.CancelButton=null;
+        if(page>0)f.ButtonFor("Back",f.U(32),f.Height-f.U(63),80,40,false).DialogResult=DialogResult.Retry;
+        if(page<2)f.ButtonFor("Skip guide",f.Width-f.U(256),f.Height-f.U(63),110,40,false).DialogResult=DialogResult.Ignore;
+        f.KeyDown+=delegate(object sender,KeyEventArgs e){if(e.KeyCode==Keys.Escape)f.DialogResult=DialogResult.Cancel;};
+        return f;
+    }
+    internal static bool Walkthrough(bool firstRun,string testMarker=null){
+        var marker=testMarker??System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Shruti","welcome-v1.done");
+        if(firstRun && System.IO.File.Exists(marker))return true;
+        for(int page=0;page<3;){
+            using(var f=Lesson(page)){
+                var result=f.ShowDialog();
+                if(result==DialogResult.Retry){page--;continue;}
+                if(result==DialogResult.Ignore)break;
+                if(result!=DialogResult.OK)return false;
+                page++;
+            }
+        }
+        if(firstRun)try{
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(marker));
+            System.IO.File.WriteAllText(marker,"1");
+        }catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
+        return true;
     }
     internal static void Open(string heading,params string[] rows){using(var sheet=new ShrutiSheet(heading,rows))sheet.ShowDialog();}
     internal static string[] History(string request,string answer,string error,string call,string result){

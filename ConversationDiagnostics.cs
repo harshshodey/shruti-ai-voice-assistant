@@ -166,6 +166,28 @@ public static class ConversationDiagnostics {
                 alerts.AutoSize=false;alerts.Size=alerts.GetPreferredSize(System.Drawing.Size.Empty);
                 save(alerts,"alerts");
             }
+            for(int page=0;page<3;page++)using(var f=ShrutiSheet.Lesson(page)){
+                Check(f.Icon==ShrutiStyle.AppIcon && f.Text.StartsWith("Shruti AI Voice Assistant") && ((Button)f.AcceptButton).Text==(page==2?"Finish":"Next"),"Welcome branding and navigation");
+                save(f,"welcome"+page);
+            }
+            var marker=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"),"welcome.done");
+            try{
+                var steps=new Queue<string>(new[]{"Next","Back","Next","Next","Finish"});
+                using(var driver=new System.Windows.Forms.Timer{Interval=40}){
+                    driver.Tick+=delegate{
+                        var active=Application.OpenForms.OfType<ShrutiSheet>().FirstOrDefault(w=>w.Visible);
+                        if(active==null)return;
+                        if(steps.Count==0){active.Close();return;}
+                        var next=steps.Dequeue();
+                        active.Controls.OfType<Button>().Single(b=>b.Text==next).PerformClick();
+                    };
+                    driver.Start();
+                    Check(ShrutiSheet.Walkthrough(true,marker)&&steps.Count==0&&File.Exists(marker),"First-run tutorial");
+                    Check(ShrutiSheet.Walkthrough(true,marker),"Completed tutorial should stay hidden");
+                    steps.Enqueue("Skip guide");
+                    Check(ShrutiSheet.Walkthrough(false,marker)&&steps.Count==0,"Reopen and skip tutorial");
+                }
+            }finally{if(File.Exists(marker)){File.Delete(marker);Directory.Delete(Path.GetDirectoryName(marker));}}
             using(var f=ShrutiSheet.CreateGuide())save(f,"guide");
             using(var f=new ShrutiSheet("Last heard",ShrutiSheet.History(null,null,"No errors.",null,null)))save(f,"empty");
             using(var f=new ShrutiSheet("Last heard",ShrutiSheet.History("Set a timer for twenty minutes.","Your twenty-minute timer is running.","No errors.",null,null)))save(f,"heard");

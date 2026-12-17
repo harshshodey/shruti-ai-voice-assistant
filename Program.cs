@@ -327,6 +327,7 @@ public class Shruti : OrbOverlay
         for(int i=0;i<4;i++) { int choice=i;corners.DropDownItems.Add(labels[i],null,delegate { corner=choice;PositionOrb();SavePosition(); }); }
         preferences.DropDownItems.Add(corners);
         preferences.DropDownItems.Add("Move to next screen",null,delegate { monitor=(monitor+1)%Screen.AllScreens.Length;PositionOrb();SavePosition(); });
+        menu.Items.Add("Getting started",null,delegate { ShrutiSheet.Walkthrough(false); }).Tag="\uE8A5";
         menu.Items.Add("Voice guide",null,delegate { ShrutiSheet.Guide(); }).Tag="\uE897";
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Restart",null,delegate { Environment.ExitCode=42;Close(); }).Tag="\uE72C";
@@ -1099,10 +1100,12 @@ public class Shruti : OrbOverlay
         if(args.Length>0) { WakeSettings.BackgroundAllowed=false;Diagnostics.Run(args);return; }
         bool first;using(var single=new Mutex(true,"Local\\ShrutiFloatingOrb",out first)) {
             if(!first)return;
+            Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+            if(!ShrutiSheet.Walkthrough(true))return;
             // Load once before activation, so model loading cannot fill the microphone queue.
             // A failed warm-up is recorded; activation still provides the normal visible error.
             try {OfflineSpeech.PrepareModel();}catch(Exception ex){SessionLog.Write("vosk_warmup_error="+ex.GetType().Name);}
-            Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new Shruti());
+            Application.Run(new Shruti());
         }
         }finally{OfflineSpeech.ReleaseModelCache();}
     }

@@ -1,5 +1,7 @@
 # Windows setup
 
+On first launch, use **Next**, **Back** and **Finish** to explore Shruti. **Skip guide** also starts the app. Closing the first-run guide with X cancels startup. At any time after launch, right-click the pink orb near the clock and choose **Getting started** to replay the tutorial. Try Left Alt and say “Set a timer for ten seconds.” Wait three seconds. Press any key to silence it. Use Ctrl + Shift + F12 to check the recognized request.
+
 Use x64 Windows 10/11 with .NET Framework 4.8, Windows PowerShell and Node.js 22+. A normal desktop account, microphone permission and working audio output are required. Shruti has no installer, Windows service or startup task. It does not need administrator access for normal operation.
 
 For guided setup, install Python 3.12 x64 on PATH as well. Extract the entire ZIP into a permanent writable folder. Review and run `Install-Shruti.cmd`. This script builds the app locally, sets up Heart, PDF reading and document creation and creates Start menu and desktop shortcuts. Open **Shruti AI Voice Assistant** from either shortcut. Run `Create-Shortcuts.ps1` again if needed. You can also follow the manual steps below.

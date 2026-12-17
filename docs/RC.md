@@ -1,6 +1,6 @@
 # Shruti AI Voice Assistant 1.0.0-rc.2
 
-This preview adds pink orb window icons, named Windows shortcuts and a guided source build. After installing prerequisites and extracting the ZIP, run `Install-Shruti.cmd` or follow the manual steps below.
+This preview adds a three-step first-run tutorial, pink orb window icons, named Windows shortcuts and a guided source build. After installing prerequisites and extracting the ZIP, run `Install-Shruti.cmd` or follow the manual steps below.
 
 This is a **Windows source prerelease**. Use an empty writable folder. Keep your old installation and personal settings separate.
 

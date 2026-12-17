@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.2
 
-Windows product metadata, pink orb window icons, secure startup from the executable, optional shortcuts and a guided build script. Added a public download page.
+First-run tutorial, Windows product metadata, pink orb window icons, secure startup from the executable, optional shortcuts and a guided build script. Added a public download page.
 
 ## 1.0.0-rc.1
 
