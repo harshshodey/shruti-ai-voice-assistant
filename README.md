@@ -1,6 +1,6 @@
 # Shruti AI Voice Assistant
 
-[Download for Windows and see setup instructions](https://harshshodey.github.io/shruti-ai-voice-assistant/) | [First-time tutorial](https://harshshodey.github.io/shruti-ai-voice-assistant/guide.html) | [Source preview](https://github.com/harshshodey/shruti-ai-voice-assistant/releases/tag/v1.0.0-rc.2)
+[Download for Windows and see setup instructions](https://harshshodey.github.io/shruti-ai-voice-assistant/) | [First-time tutorial](https://harshshodey.github.io/shruti-ai-voice-assistant/guide.html) | [Source preview](https://github.com/harshshodey/shruti-ai-voice-assistant/releases/tag/v1.0.0-rc.3)
 
 <img src="docs/orb.png" width="140" alt="Shruti orb">
 
@@ -14,7 +14,11 @@ The orb appears for the conversation and hides after the follow-up window expire
 
 Wake listening starts enabled. Say Hey Shruti, Hello Shruti or Okay Shruti. Turn it off in the tray for keyboard-only activation. See [wake setup and limitations](docs/WAKE_WORD.md). Human microphone/room acceptance remains unresolved. The development app opens one listening turn at startup so it is visible; an initial turn without recognizable request text closes after about twelve seconds and returns to standby.
 
-## Requirements
+## Windows setup preview
+
+Use the [download page](https://harshshodey.github.io/shruti-ai-voice-assistant/) for online installation. The unsigned Windows setup executable installs private runtimes and builds from the embedded source. Read [setup, verification and removal](docs/SETUP.md) before installing. No Microsoft Store listing yet.
+
+## Requirements for the manual source build
 
 - Windows 10/11, x64, .NET Framework 4.8, Windows PowerShell 5.1 or later.
 - Node.js 22 or later for the local companion server.

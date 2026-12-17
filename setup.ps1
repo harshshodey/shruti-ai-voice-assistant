@@ -1,6 +1,7 @@
 # Download pinned, unmodified open-source dependencies and build Shruti.
 # Hosted AI and speech services require separate accounts; their terms and limits apply.
-param([switch]$AudioDependenciesOnly)
+param([switch]$AudioDependenciesOnly, [switch]$PrivateRuntime)
+$ProgressPreference='SilentlyContinue'
 $ErrorActionPreference = 'Stop'
 $cachePath = Join-Path $PSScriptRoot 'work'
 $modelsPath = Join-Path $PSScriptRoot 'models'
@@ -13,6 +14,18 @@ function Get-CheckedFile([string]$url, [string]$destination, [string]$sha256) {
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $partialPath
     if ((Get-FileHash -LiteralPath $partialPath -Algorithm SHA256).Hash -ne $sha256) { throw ('Checksum mismatch: ' + $destination) }
     Move-Item -LiteralPath $partialPath -Destination $destination -Force
+}
+if($PrivateRuntime){
+    if($AudioDependenciesOnly){throw 'Choose full setup for private runtimes.'}
+    $pythonArchive=Join-Path $cachePath 'python.tar.gz'
+    $nodeArchive=Join-Path $cachePath 'node.zip'
+    Get-CheckedFile 'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz' $pythonArchive '51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da'
+    Get-CheckedFile 'https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip' $nodeArchive '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'
+    $tar=Join-Path ([Environment]::SystemDirectory) 'tar.exe'
+    & $tar -xf $pythonArchive -C $runtimePath
+    if($LASTEXITCODE){throw 'Python extraction failed.'}
+    & $tar -xf $nodeArchive -C $runtimePath
+    if($LASTEXITCODE){throw 'Node extraction failed.'}
 }
 if(-not $AudioDependenciesOnly){
 $wakeZip = Join-Path $cachePath 'whisper-bin-x64.zip'
@@ -45,5 +58,16 @@ foreach ($package in $audioPackages) {
     Copy-Item -LiteralPath (Join-Path $packageDirectory ('lib/netstandard2.0/' + $package[0] + '.dll')) -Destination $PSScriptRoot -Force
 }
 & (Join-Path $PSScriptRoot 'build.ps1')
-if($AudioDependenciesOnly){Write-Output 'Developer build ready. Model/native runtime files were not downloaded; full voice/local inference is not configured by this mode.'}
+if($PrivateRuntime){
+    $python=Join-Path $runtimePath 'python\python.exe'
+    Write-Output 'Setting up local speech and PDF reading'
+    & $python -I (Join-Path $PSScriptRoot 'tools\setup_heart.py')
+    if($LASTEXITCODE){throw 'Voice setup failed.'}
+    Write-Output 'Setting up document tools'
+    & (Join-Path $PSScriptRoot 'Setup-Documents.ps1') -PythonPath $python
+    & (Join-Path $runtimePath 'node-v24.24.0-win-x64\node.exe') --version
+    if($LASTEXITCODE){throw 'Private Node runtime failed.'}
+    Write-Output 'Shruti setup complete.'
+}
+elseif($AudioDependenciesOnly){Write-Output 'Developer build ready. Model/native runtime files were not downloaded; full voice/local inference is not configured by this mode.'}
 else{Write-Output 'Build complete. Install Heart with python -I tools/setup_heart.py before opening Start-Shruti.vbs. Wake microphone starts enabled.'}

@@ -42,8 +42,8 @@ def main():
     python = env / "Scripts/python.exe"
     if not python.exists():
         venv.create(env, with_pip=True)
-    subprocess.run([str(python), "-I", "-m", "pip", "install", "--only-binary=:all:",
-                    "kokoro-onnx==0.4.9", "soundfile==0.14.0", "onnxruntime==1.32.0"], check=True)
+    subprocess.run([str(python), "-I", "-m", "pip", "--isolated", "install", "--only-binary=:all:",
+                    "--disable-pip-version-check", "--require-hashes", "-r", str(ROOT / "tools/speech.lock")], check=True)
 
 
 if __name__ == "__main__":

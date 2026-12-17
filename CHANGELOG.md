@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.3
+
+Windows online setup with private runtimes, SHA-256 verification and pinned Python wheels. Existing installations are left alone.
+
 ## 1.0.0-rc.2
 
 First-run tutorial, Windows product metadata, pink orb window icons, secure startup from the executable, optional shortcuts and a guided build script. Added a public download page.

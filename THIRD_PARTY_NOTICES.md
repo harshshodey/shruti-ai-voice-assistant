@@ -1,5 +1,7 @@
 # Third-party notices
 
+The online setup downloads private [Node.js 24.24.0](https://nodejs.org/dist/v24.24.0/) and [Astral Python Build Standalone CPython 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215) archives. These retain upstream license files and third-party terms. Speech, PDF and Office tools download separate wheels from PyPI, listed with SHA-256 hashes in tools/speech.lock and tools/documents.lock. Retain the upstream licenses in each installed distribution. The setup executable contains the Shruti source archive only and does not redistribute these downloads.
+
 Large textbook extraction uses [pypdfium2](https://pypi.org/project/pypdfium2/5.15.2/) 5.15.2 with PDFium, installed separately. Retain the distribution's bundled licenses and third-party notices. The application source license does not cover this runtime or the user's textbooks.
 
 Optional PDF study uses [pypdf](https://pypi.org/project/pypdf/7.3.1/) 7.3.1 (BSD-3-Clause), installed separately. Keep the LICENSE in the installed distribution's licenses folder.

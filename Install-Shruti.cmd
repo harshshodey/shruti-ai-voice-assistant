@@ -11,7 +11,6 @@ node -e "process.exit(+process.versions.node.split('.')[0]>=22?0:1)" || goto fai
 python -I -c "import sys;sys.exit(0 if sys.version_info[:2]==(3,12) and sys.maxsize>2**32 else 1)" || goto failed
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\setup.ps1" || goto failed
 python -I tools\setup_heart.py || goto failed
-runtime\kokoro-python\Scripts\python.exe -I -m pip install --only-binary=:all: --no-deps --target runtime/pdf-reader pypdf==7.3.1 pypdfium2==5.15.2 || goto failed
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Setup-Documents.ps1" || goto failed
 if /i "%~1"=="--no-shortcuts" exit /b 0
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Create-Shortcuts.ps1" || goto failed

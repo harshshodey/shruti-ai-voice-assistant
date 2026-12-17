@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Shruti AI Voice Assistant")]
 [assembly: System.Reflection.AssemblyProduct("Shruti AI Voice Assistant")]
 [assembly: System.Reflection.AssemblyDescription("Shruti AI Voice Assistant")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.2")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.3")]
 
 public class Command
 {

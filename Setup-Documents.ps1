@@ -10,7 +10,7 @@ if (-not (Test-Path -LiteralPath $interpreter)) {
     & $PythonPath -I -m venv $environment
     if ($LASTEXITCODE) { throw 'Use -PythonPath with a working Python 3.12 installation.' }
 }
-& $interpreter -I -m pip install --disable-pip-version-check --only-binary=:all: python-docx==1.2.0 python-pptx==1.0.2 openpyxl==3.1.5
+& $interpreter -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r (Join-Path $PSScriptRoot 'tools\documents.lock')
 if ($LASTEXITCODE) { throw 'Could not install the document tools.' }
 & $interpreter -I -m pip check
 if ($LASTEXITCODE) { throw 'The document tools need repair.' }

@@ -1,10 +1,16 @@
-# Shruti AI Voice Assistant 1.0.0-rc.2
+# Shruti AI Voice Assistant 1.0.0-rc.3
 
-This preview adds a three-step first-run tutorial, pink orb window icons, named Windows shortcuts and a guided source build. After installing prerequisites and extracting the ZIP, run `Install-Shruti.cmd` or follow the manual steps below.
+## Windows online setup
 
-This is a **Windows source prerelease**. Use an empty writable folder. Keep your old installation and personal settings separate.
+Download **Shruti-Setup-1.0.0-rc.3.exe** for a new installation. This unsigned preview requires Windows 10 or 11 x64, .NET Framework 4.8, built-in Windows PowerShell and tar, 8 GB free and internet. Keep Windows security protections enabled. If the file is blocked, use the source option below.
 
-## First run
+1. Open setup and click **Install**. Setup downloads verified models and private copies of Node.js and Python. No system installation of either is needed.
+2. Open **Shruti AI Voice Assistant** from Start. Complete or skip the three-step tutorial. Wake listening starts after the guide.
+3. Tap Left Alt and say "Set a timer for ten seconds." Use the tray icon to stop, disable wake listening or reopen Getting started.
+
+See [installation and removal](https://github.com/harshshodey/shruti-ai-voice-assistant/blob/main/docs/SETUP.md). Existing folders are not overwritten. This is an internet installer, not a Microsoft Store package.
+
+## Alternative source build
 
 1. Install Node.js 22 or newer and Python 3.12 x64 on Windows 10 or 11 x64 with .NET Framework 4.8. Close any other Shruti instance before launching.
 2. Extract the source ZIP. Open PowerShell in the folder containing setup.ps1. Review the scripts and allow several GB for model and runtime files.
@@ -25,8 +31,6 @@ python -I tools/setup_heart.py
 - Browser and desktop controls, document tools and study coaching. See the [feature checklist](FEATURE_CHECKLIST.md) for limitations.
 - Default CPU recognition uses Whisper base.en with Vosk. The optional GPU configuration requires separate dependencies. Whole-utterance quotation marks from Whisper are removed before routing.
 
-## Evidence and limits
+## Verification and limits
 
-The release copy built on an existing Windows PC using cached, hash-checked archives. The Heart installer used cached model files and an existing Python environment. The guided build was tested with cached model files and the shortcut step was tested separately. The latest results across 49 desktop diagnostics and 41 backend tests passed, including synthetic voice, family routing, interruption logic and provider contracts.
-
-A clean Windows installation, physical microphone performance, live cloud services, real message delivery, actual calls and human audibility were not verified for this candidate. It does not include a standalone installer, credentials, voice recordings, executable, models or dependency binaries. Review [configuration](CONFIGURATION.md) before enabling cloud services. External providers control terms, availability and charges.
+Windows setup was tested in a separate folder on a development PC with cached large model downloads. Checks covered private runtime installation, local speech generation, Qwen, wake recognition with synthetic speech, PDF tools, tutorial navigation and backend tests. The shortcut step was tested separately. A new Windows machine, physical microphone accuracy, human audibility and real calls or messages were not verified in this release. Optional hosted providers may charge for use.

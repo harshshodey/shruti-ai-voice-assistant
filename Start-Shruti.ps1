@@ -16,7 +16,8 @@ try {
     }
     if (-not $ready) {
         $sessionCredential = [Guid]::NewGuid().ToString('N')
-        $nodePath = (Get-Command node -ErrorAction Stop).Source
+        $nodePath = Join-Path $PSScriptRoot 'runtime\node-v24.24.0-win-x64\node.exe'
+        if (!(Test-Path -LiteralPath $nodePath)) { $nodePath = (Get-Command node -CommandType Application -ErrorAction Stop).Source }
         # Read the saved user setting even when the launching tool has a stale environment.
         $providerCredential = [Environment]::GetEnvironmentVariable('INWORLD_API_KEY', 'User')
         if ([string]::IsNullOrWhiteSpace($providerCredential)) {
