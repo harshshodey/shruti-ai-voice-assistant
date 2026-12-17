@@ -1,5 +1,5 @@
 # Packages only reviewed Git-index source. Dependencies, models and local logs never enter.
-param([switch]$IncludeApplication, [ValidatePattern('^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$')][string]$Version='0.1.0')
+param([switch]$IncludeApplication, [ValidatePattern('^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$')][string]$Version='1.0.0-rc.2')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem

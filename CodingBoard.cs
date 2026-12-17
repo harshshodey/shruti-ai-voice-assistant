@@ -23,7 +23,7 @@ internal sealed class CodingBoard:Form {
     }
     internal CodingBoard(CodingTutor model){
         tutor=model;
-        Text="Shruti  /  Coding tutor";BackColor=ShrutiStyle.Ink;StartPosition=FormStartPosition.CenterScreen;
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant  /  Coding tutor";BackColor=ShrutiStyle.Ink;StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.None;AutoScaleMode=AutoScaleMode.None;KeyPreview=true;
         var area=Screen.FromPoint(Cursor.Position).WorkingArea;
         using(var g=CreateGraphics())scale=Math.Min(g.DpiX/96f,Math.Min((area.Width-32f)/920,(area.Height-44f)/682));

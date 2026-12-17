@@ -6,6 +6,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyTitle("Shruti AI Voice Assistant")]
+[assembly: System.Reflection.AssemblyProduct("Shruti AI Voice Assistant")]
+[assembly: System.Reflection.AssemblyDescription("Shruti AI Voice Assistant")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0-rc.2")]
+
 public class Command
 {
     public string Kind, Value;
@@ -328,7 +333,7 @@ public class Shruti : OrbOverlay
         menu.Items.Add("Exit",null,delegate { Close(); }).Tag="\uE7E8";
         ShrutiStyle.Apply(menu);
         if(preview){tray.ContextMenuStrip=menu;wakeMenu.Text="Wake listening on";wakeMenu.Checked=true;return;}
-        tray.Text="Shruti — tap Left Alt";Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);tray.Icon=Icon;tray.ContextMenuStrip=menu;tray.Visible=true;
+        tray.Text="Shruti AI Voice Assistant — Left Alt";tray.Icon=Icon;tray.ContextMenuStrip=menu;tray.Visible=true;
         tray.BalloonTipClicked+=delegate {timerAlarm.Stop();};
         timerTick.Tick+=delegate {
             timerAlarm.CheckTimeout();
@@ -444,7 +449,7 @@ public class Shruti : OrbOverlay
         using(var bitmap=orb.Render(Width)) Present(bitmap);
     }
     void RecordError(string error) {
-        lastError=error;tray.Text="Shruti — check Last error in tray menu";
+        lastError=error;tray.Text="Shruti AI Voice Assistant — Last error";
         if(diagnosticInput==null && tray.Visible)tray.ShowBalloonTip(5000,"Shruti needs attention","Open Last error in Shruti's tray menu, then press Left Alt to retry. Stop or Exit is also available.",ToolTipIcon.Warning);
     }
     void CancelCurrent() {
@@ -457,7 +462,7 @@ public class Shruti : OrbOverlay
         if(direct==null && lifecycle==ConversationState.LISTENING && request!=null) { Interlocked.Exchange(ref finishRequested,1);SessionLog.Write("finish_requested=left_alt");return; }
         if(request!=null)request.Cancel();speech.Cancel("left_alt_activation");
         Interlocked.Exchange(ref finishRequested,0);var session=new CancellationTokenSource();request=session;
-        Transition(ConversationState.LISTENING,"activation");tray.Text="Shruti — tap Left Alt";
+        Transition(ConversationState.LISTENING,"activation");tray.Text="Shruti AI Voice Assistant — Left Alt";
         interactionVisible=true;DrawFrame();Show();frames.Start();
         pending=Conversation(session,direct==null?null:Task.FromResult(direct));
     }
@@ -501,7 +506,7 @@ public class Shruti : OrbOverlay
         if(wakeSettings==null || closing)return;
         wakeMenu.Checked=wakeSettings.Enabled;
         wakeMenu.Text=!wakeSettings.Enabled?"Wake listening off":wakeFailures>=3?"Wake unavailable · retry":wakeMonitoring?"Wake listening on":"Wake listening · waiting";
-        tray.Text=!wakeSettings.Enabled?"Shruti — wake off; Left Alt available":wakeFailures>=3?"Shruti — wake unavailable; Left Alt available":wakeMonitoring?"Shruti — local wake listening; Left Alt available":"Shruti — wake enabled; Left Alt available";
+        tray.Text=!wakeSettings.Enabled?"Shruti AI Voice Assistant — Wake off":wakeFailures>=3?"Shruti AI Voice Assistant — Wake unavailable":wakeMonitoring?"Shruti AI Voice Assistant — Listening locally":"Shruti AI Voice Assistant — Wake enabled";
     }
     void EnsureWakeMonitor() {
         UpdateWakeStatus();
@@ -1077,6 +1082,18 @@ public class Shruti : OrbOverlay
         Environment.SetEnvironmentVariable("INWORLD_API_KEY",null,EnvironmentVariableTarget.Process);
         Environment.SetEnvironmentVariable("GEMINI_API_KEY",null,EnvironmentVariableTarget.Process);
         Environment.SetEnvironmentVariable("OPENROUTER_API_KEY",null,EnvironmentVariableTarget.Process);
+        // Explorer and pinned shortcuts start the companion through the same secure launcher.
+        if(args.Length==0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SHRUTI_SESSION_TOKEN"))) {
+            var script=System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Start-Shruti.ps1");
+            var shell=System.IO.Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe");
+            try {
+                if(!System.IO.File.Exists(script))throw new System.IO.FileNotFoundException();
+                using(Process.Start(new ProcessStartInfo(shell,"-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \""+script+"\""){
+                    UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory
+                })) {}
+            } catch(Exception) { MessageBox.Show("Keep Shruti.exe in its installation folder and check Start-Shruti.ps1.","Shruti AI Voice Assistant"); }
+            return;
+        }
         EnableDisplayScaling();
         try {
         if(args.Length>0) { WakeSettings.BackgroundAllowed=false;Diagnostics.Run(args);return; }

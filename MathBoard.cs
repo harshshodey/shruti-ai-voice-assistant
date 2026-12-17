@@ -18,7 +18,7 @@ internal sealed class MathBoard : Form {
     protected override bool ShowWithoutActivation {get{return true;}}
     internal MathBoard(MathTutor t){
         tutor=t;
-        Text="Shruti • Maths tutor";FormBorderStyle=FormBorderStyle.None;
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant • Maths tutor";FormBorderStyle=FormBorderStyle.None;
         BackColor=ShrutiStyle.Ink;DoubleBuffered=true;KeyPreview=true;
         AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.CenterScreen;
         var area=Screen.FromPoint(Cursor.Position).WorkingArea;

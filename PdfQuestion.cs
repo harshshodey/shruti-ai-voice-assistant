@@ -28,7 +28,7 @@ internal sealed class PdfQuestion:Form {
         Controls.Add(c);
     }
     internal PdfQuestion(){
-        Text="Shruti  /  Textbook maths";
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant  /  Textbook maths";
         BackColor=ShrutiStyle.Ink;FormBorderStyle=FormBorderStyle.None;
         StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.None;
         var area=Screen.FromPoint(Cursor.Position).WorkingArea;

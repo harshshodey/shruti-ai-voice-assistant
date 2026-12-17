@@ -1,4 +1,6 @@
-# Shruti 1.0.0-rc.1
+# Shruti AI Voice Assistant 1.0.0-rc.2
+
+This preview adds pink orb window icons, named Windows shortcuts and a guided source build. After installing prerequisites and extracting the ZIP, run `Install-Shruti.cmd` or follow the manual steps below.
 
 This is a **Windows source prerelease**. Use an empty writable folder. Keep your old installation and personal settings separate.
 
@@ -25,6 +27,6 @@ python -I tools/setup_heart.py
 
 ## Evidence and limits
 
-The release copy built on an existing Windows PC using cached, hash-checked archives. The Heart installer used cached model files and a fresh Python environment. Fresh MP3 generation passed. The latest results across 31 desktop diagnostics and 41 backend tests passed, including synthetic voice, family routing, interruption logic and provider contracts.
+The release copy built on an existing Windows PC using cached, hash-checked archives. The Heart installer used cached model files and an existing Python environment. The guided build was tested with cached model files and the shortcut step was tested separately. The latest results across 49 desktop diagnostics and 41 backend tests passed, including synthetic voice, family routing, interruption logic and provider contracts.
 
-A clean Windows installation, physical microphone performance, live cloud services, real message delivery, actual calls and human audibility were not verified for this candidate. It does not include an installer, credentials, voice recordings, executable, models or dependency binaries. Review [configuration](CONFIGURATION.md) before enabling cloud services. External providers control terms, availability and charges.
+A clean Windows installation, physical microphone performance, live cloud services, real message delivery, actual calls and human audibility were not verified for this candidate. It does not include a standalone installer, credentials, voice recordings, executable, models or dependency binaries. Review [configuration](CONFIGURATION.md) before enabling cloud services. External providers control terms, availability and charges.

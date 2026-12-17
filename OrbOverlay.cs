@@ -30,7 +30,7 @@ public class OrbOverlay : Form
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams { get { var p=base.CreateParams; p.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8000000; return p; } }
     public OrbOverlay() {
-        Text="Shruti"; FormBorderStyle=FormBorderStyle.None; ShowInTaskbar=false; TopMost=true;
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant"; FormBorderStyle=FormBorderStyle.None; ShowInTaskbar=false; TopMost=true;
         StartPosition=FormStartPosition.Manual; AutoScaleMode=AutoScaleMode.None;
     }
     protected override void WndProc(ref Message message) {

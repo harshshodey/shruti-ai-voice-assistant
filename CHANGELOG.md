@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.2
+
+Windows product metadata, pink orb window icons, secure startup from the executable, optional shortcuts and a guided build script. Added a public download page.
+
 ## 1.0.0-rc.1
 
 Adds local Heart speech, wake listening, family contact aliases, scheduling, study tools and desktop actions. See [verification and limits](docs/RC.md).

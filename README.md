@@ -1,4 +1,8 @@
-# Shruti
+# Shruti AI Voice Assistant
+
+[Download for Windows and see setup instructions](https://harshshodey.github.io/shruti-ai-voice-assistant/) | [Source preview](https://github.com/harshshodey/shruti-ai-voice-assistant/releases/tag/v1.0.0-rc.2)
+
+<img src="docs/orb.png" width="140" alt="Shruti orb">
 
 Shruti is an experimental personal AI voice assistant for Windows with a minimal floating, audio-reactive orb. Tap **Left Alt**, speak in English, and pause for about **three seconds**. Shruti generates a response and speaks it using **Heart** locally by default. Inworld Chloe is optional.
 

@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 
 internal static class ShrutiStyle {
+    internal static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
     internal static Color Ink=Gray(20), Paper=Gray(245), Soft=Gray(181), Line=Gray(58);
     internal static Color Gray(int n){return Color.FromArgb(n,n,n);}
     internal static Font Face(float size,string family="Segoe UI"){return new Font(family,size,FontStyle.Regular,GraphicsUnit.Pixel);}
@@ -128,7 +129,7 @@ internal sealed class ShrutiSheet:Form {
     [DllImport("uxtheme.dll",CharSet=CharSet.Unicode)] static extern int SetWindowTheme(IntPtr handle,string theme,string subId);
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd,int msg,IntPtr w,IntPtr l);
     internal ShrutiSheet(string heading,params string[] rows){
-        Text="Shruti – "+heading;FormBorderStyle=FormBorderStyle.None;
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant – "+heading;FormBorderStyle=FormBorderStyle.None;
         StartPosition=FormStartPosition.CenterScreen;ShowInTaskbar=false;TopMost=true;
         BackColor=ShrutiStyle.Ink;ForeColor=ShrutiStyle.Paper;DoubleBuffered=true;KeyPreview=true;
         AutoScaleMode=AutoScaleMode.None;

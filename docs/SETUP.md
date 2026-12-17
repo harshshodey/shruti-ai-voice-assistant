@@ -2,6 +2,8 @@
 
 Use x64 Windows 10/11 with .NET Framework 4.8, Windows PowerShell and Node.js 22+. A normal desktop account, microphone permission and working audio output are required. Shruti has no installer, Windows service or startup task. It does not need administrator access for normal operation.
 
+For guided setup, install Python 3.12 x64 on PATH as well. Extract the entire ZIP into a permanent writable folder. Review and run `Install-Shruti.cmd`. This script builds the app locally, sets up Heart, PDF reading and document creation and creates Start menu and desktop shortcuts. Open **Shruti AI Voice Assistant** from either shortcut. Run `Create-Shortcuts.ps1` again if needed. You can also follow the manual steps below.
+
 Review `setup.ps1`. It downloads pinned llama.cpp, Qwen model weights, Whisper CPU and base.en for wake verification, Vosk binaries/English model and NAudio packages over HTTPS and checks recorded SHA-256 hashes before extraction. The local Qwen weights alone exceed 1 GB; allow sufficient network traffic and disk space. Upstream downloads or checksums may become unavailable and must not be bypassed silently.
 
 Run setup from PowerShell in the repository folder:

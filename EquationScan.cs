@@ -68,7 +68,7 @@ internal sealed class EquationScan : Form {
         Controls.Add(c);
     }
     internal EquationScan(){
-        Text="Shruti  /  Equation reader";BackColor=ShrutiStyle.Ink;
+        Icon=ShrutiStyle.AppIcon;Text="Shruti AI Voice Assistant  /  Equation reader";BackColor=ShrutiStyle.Ink;
         FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;MinimizeBox=false;
         StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.None;
         var area=Screen.FromPoint(Cursor.Position).WorkingArea;
