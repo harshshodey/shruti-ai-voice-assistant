@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-260 -260 520 520">
+<defs>
+ <clipPath id="disk"><circle r="213"/></clipPath>
+ <radialGradient id="base" cx=".35" cy=".24" r=".8">
+ <stop stop-color="#fff6fc"/><stop offset=".23" stop-color="#ffb4ed"/><stop offset=".48" stop-color="#f056bd"/><stop offset=".72" stop-color="#9726b8"/><stop offset="1" stop-color="#41105f"/></radialGradient>
+ <linearGradient id="wave" x2=".7" y2="1">
+ <stop stop-color="white"/><stop offset=".21" stop-color="#fff4fd"/><stop offset=".36" stop-color="#ff85c3"/><stop offset=".53" stop-color="#ff219d"/><stop offset=".72" stop-color="#bb25d6"/><stop offset="1" stop-color="#490ba0"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1=".64" x2="1" y2=".3">
+ <stop stop-color="#a2fbff"/><stop offset=".25" stop-color="#c5baff"/><stop offset=".46" stop-color="#ffddfc"/><stop offset=".83" stop-color="#ff97d6"/><stop offset="1" stop-color="#fffaff"/></linearGradient>
+ <linearGradient id="blue" x2=".25" y2="1"><stop stop-color="#ff9cdb"/><stop offset=".3" stop-color="#fa3cbd"/><stop offset=".6" stop-color="#7838ee"/><stop offset=".85" stop-color="#65dcff"/><stop offset="1" stop-color="#c2ffff"/></linearGradient>
+ <radialGradient id="edge"><stop offset=".69" stop-color="#5a0869" stop-opacity="0"/><stop offset=".9" stop-color="#71126b" stop-opacity=".24"/><stop offset=".97" stop-color="#ffcfff" stop-opacity=".42"/><stop offset="1" stop-color="white" stop-opacity=".85"/></radialGradient>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter>
+ <filter id="mist" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<circle r="208" fill="#ff62db" filter="url(#soft)" opacity=".46"/>
+<g clip-path="url(#disk)">
+<circle r="213" fill="url(#base)"/>
+<g filter="url(#soft)">
+<path fill="#ff5098" d="M-240 -130Q-80 10 35 -126T260 -120V140H-240Z"/>
+<path fill="#fdefff" d="M-235 -85C-55 114 45 -260 240 -40C36 -161 7 124 -235 45Z"/>
+<path fill="#ae82ff" d="M-235 -122C-144 73 67 -64 236 -137V220H-236Z"/>
+<path fill="#83faff" d="M-240 -124C-107 114 104 -208 246 -68V44C94 -27 -135 186 -240 49Z"/>
+<path fill="url(#wave)" d="M-243 116C-118 166 55 -196 247 -44L245 214H-240Z"/>
+<path fill="url(#blue)" d="M-242 26C-144 233 147 -63 266 -52V260H-245Z"/>
+<path fill="#fffaff" d="M-165 196C-36 117 86 192 220 -46C162 255 23 250 -165 196"/>
+</g>
+<path fill="url(#ice)" opacity=".78" filter="url(#mist)" d="M-231 54C-78 162 52 -201 232 -34C53 -148 -63 190 -231 54"/>
+<path fill="#fff" opacity=".62" filter="url(#mist)" d="M-214 -89C-75 39 13 -185 154 -139C7 -171 -68 60 -214 -89"/>
+<path fill="#ffc1f3" opacity=".8" filter="url(#mist)" d="M-164 137C7 139 173 -60 245 -17C126 -31 19 172 -164 137"/>
+<g fill="none" stroke="white" stroke-width=".65">
+<path opacity="0.275" d="M-225 32C-46 178 31 -204 231 -46"/>
+<path opacity="0.256" d="M-225 34C-46 176.1 31 -201.2 231 -45.2"/>
+<path opacity="0.237" d="M-225 36C-46 174.2 31 -198.4 231 -44.4"/>
+<path opacity="0.220" d="M-225 38C-46 172.3 31 -195.6 231 -43.6"/>
+<path opacity="0.204" d="M-225 40C-46 170.4 31 -192.8 231 -42.8"/>
+<path opacity="0.190" d="M-225 42C-46 168.5 31 -190 231 -42"/>
+<path opacity="0.176" d="M-225 44C-46 166.6 31 -187.2 231 -41.2"/>
+<path opacity="0.163" d="M-225 46C-46 164.7 31 -184.4 231 -40.4"/>
+<path opacity="0.151" d="M-225 48C-46 162.8 31 -181.6 231 -39.6"/>
+<path opacity="0.140" d="M-225 50C-46 160.9 31 -178.8 231 -38.8"/>
+<path opacity="0.129" d="M-225 52C-46 159 31 -176 231 -38"/>
+<path opacity="0.120" d="M-225 54C-46 157.1 31 -173.2 231 -37.2"/>
+<path opacity="0.111" d="M-225 56C-46 155.2 31 -170.4 231 -36.4"/>
+<path opacity="0.103" d="M-225 58C-46 153.3 31 -167.6 231 -35.6"/>
+<path opacity="0.095" d="M-225 60C-46 151.4 31 -164.8 231 -34.8"/>
+<path opacity="0.089" d="M-225 62C-46 149.5 31 -162 231 -34"/>
+<path opacity="0.082" d="M-225 64C-46 147.6 31 -159.2 231 -33.2"/>
+<path opacity="0.077" d="M-225 66C-46 145.7 31 -156.4 231 -32.4"/>
+<path opacity="0.072" d="M-225 68C-46 143.8 31 -153.6 231 -31.6"/>
+<path opacity="0.067" d="M-225 70C-46 141.9 31 -150.8 231 -30.799999999999997"/>
+<path opacity="0.063" d="M-225 72C-46 140 31 -148 231 -30"/>
+<path opacity="0.059" d="M-225 74C-46 138.1 31 -145.2 231 -29.2"/>
+<path opacity="0.056" d="M-225 76C-46 136.2 31 -142.4 231 -28.4"/>
+<path opacity="0.053" d="M-225 78C-46 134.3 31 -139.60000000000002 231 -27.599999999999998"/>
+<path opacity="0.050" d="M-225 80C-46 132.4 31 -136.8 231 -26.799999999999997"/>
+<path opacity="0.048" d="M-225 82C-46 130.5 31 -134 231 -26"/>
+<path opacity="0.046" d="M-225 84C-46 128.6 31 -131.2 231 -25.2"/>
+<path opacity="0.044" d="M-225 86C-46 126.7 31 -128.4 231 -24.4"/>
+<path opacity="0.042" d="M-225 88C-46 124.80000000000001 31 -125.60000000000001 231 -23.599999999999998"/>
+<path opacity="0.041" d="M-225 90C-46 122.9 31 -122.80000000000001 231 -22.799999999999997"/>
+<path opacity="0.040" d="M-225 92C-46 121 31 -120 231 -22"/>
+<path opacity="0.039" d="M-225 94C-46 119.1 31 -117.2 231 -21.2"/>
+<path opacity="0.038" d="M-225 96C-46 117.2 31 -114.4 231 -20.4"/>
+<path opacity="0.037" d="M-225 98C-46 115.30000000000001 31 -111.60000000000001 231 -19.599999999999998"/>
+<path opacity="0.037" d="M-225 100C-46 113.4 31 -108.80000000000001 231 -18.799999999999997"/>
+<path opacity="0.036" d="M-225 102C-46 111.5 31 -106 231 -18"/>
+<path opacity="0.036" d="M-225 104C-46 109.60000000000001 31 -103.2 231 -17.2"/>
+<path opacity="0.036" d="M-225 106C-46 107.7 31 -100.4 231 -16.4"/>
+<path opacity="0.035" d="M-225 108C-46 105.8 31 -97.60000000000001 231 -15.599999999999998"/>
+<path opacity="0.035" d="M-225 110C-46 103.9 31 -94.80000000000001 231 -14.799999999999997"/>
+<path opacity="0.035" d="M-225 112C-46 102 31 -92 231 -14"/>
+<path opacity="0.035" d="M-225 114C-46 100.10000000000001 31 -89.2 231 -13.199999999999996"/>
+<path opacity="0.035" d="M-225 116C-46 98.2 31 -86.4 231 -12.399999999999999"/>
+<path opacity="0.035" d="M-225 118C-46 96.3 31 -83.60000000000001 231 -11.600000000000001"/>
+<path opacity="0.035" d="M-225 120C-46 94.4 31 -80.80000000000001 231 -10.799999999999997"/>
+<path opacity="0.035" d="M-225 122C-46 92.5 31 -78.00000000000001 231 -10"/>
+<path opacity="0.035" d="M-225 124C-46 90.60000000000001 31 -75.20000000000002 231 -9.199999999999996"/>
+<path opacity="0.035" d="M-225 126C-46 88.7 31 -72.4 231 -8.399999999999999"/>
+</g>
+<circle r="213" fill="url(#edge)"/>
+<ellipse rx="110" ry="23" transform="translate(-67 -160) rotate(-23)" fill="white" opacity=".7" filter="url(#soft)"/>
+</g>
+<circle r="213" fill="none" stroke="url(#ice)" stroke-width="1.6"/>
+</svg>
