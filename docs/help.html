@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shruti for Windows troubleshooting | Wake word, microphone and audio</title>
+<meta name="description" content="Fix common Shruti AI Voice Assistant issues on Windows 10 and 11. Check Left Alt, wake listening, microphone permissions and local voice playback.">
+<link rel="icon" href="orb.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shruti AI Voice Assistant">
+<meta property="og:title" content="Shruti for Windows troubleshooting | Wake word, microphone and audio">
+<meta property="og:description" content="Fix common Shruti AI Voice Assistant issues on Windows 10 and 11. Check Left Alt, wake listening, microphone permissions and local voice playback.">
+<meta property="og:image" content="https://harshshodey.github.io/shruti-ai-voice-assistant/orb.png">
+<meta property="og:image:alt" content="Shruti’s floating pink and cyan orb">
+<meta property="og:url" content="https://harshshodey.github.io/shruti-ai-voice-assistant/help.html">
+<meta name="twitter:card" content="summary">
+<link rel="sitemap" type="application/xml" href="https://harshshodey.github.io/shruti-ai-voice-assistant/sitemap.xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Shruti AI Voice Assistant",
+      "item": "https://harshshodey.github.io/shruti-ai-voice-assistant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "When Shruti doesn’t respond",
+      "item": "https://harshshodey.github.io/shruti-ai-voice-assistant/help.html"
+    }
+  ]
+}
+</script>
+<link rel="canonical" href="https://harshshodey.github.io/shruti-ai-voice-assistant/help.html">
+<style>
+
+*{box-sizing:border-box}body{background:#101012;color:#faf9f6;margin:auto;width:min(1110px,89%);font:17px/1.6 'Segoe UI',system-ui,sans-serif}
+nav,section,footer{display:flex;justify-content:space-between;align-items:center;gap:6%;padding:32px 0;border-bottom:1px solid #39393c}
+nav b{font:25px Georgia,serif;display:flex;align-items:center;gap:6px}nav img{width:44px}
+a{color:inherit;text-underline-offset:5px}h1,h2{font:normal clamp(40px,5.5vw,75px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:20px 0}
+header{padding:46px 0 30px}h2{font-size:clamp(30px,3.4vw,48px)}p,li{color:#c7c7ca;max-width:60ch}li{margin-bottom:14px}strong{color:white}ol{padding-left:22px}section img{width:47%;border-radius:18px;border:1px solid #39393c}small{letter-spacing:.13em;text-transform:uppercase}section{padding:54px 0}
+@media(max-width:760px){section,footer{display:block}section img{width:100%}nav{font-size:15px}footer a{display:block;margin:10px 0}}
+
+main{max-width:850px;margin:auto}section{display:block;padding:20px 0}h2{font-size:clamp(28px,4vw,41px)}h1{max-width:18ch}nav,footer{flex-wrap:wrap;gap:16px}nav b a{text-decoration:none}p{max-width:68ch}a:focus-visible{outline:2px solid white;outline-offset:5px}
+</style></head>
+<body>
+<nav><b><img src="orb.png" alt=""><a href="./">Shruti</a></b><a href="./#setup">Download for Windows</a></nav>
+<main><header><small>Shruti AI Voice Assistant</small><h1>When Shruti doesn’t respond</h1><p>Start with “Open Calculator.” This checks whether Shruti can hear and act on a request even if you can’t hear the reply.</p></header>
+<section><h2>The pink orb is missing</h2><p>Open Shruti AI Voice Assistant from Start. Finish the <a href="guide.html">first-run tutorial</a>. The orb normally hides between conversations.</p>
+<p>Tap the left Alt key on its own. If nothing appears, expand the hidden icons near the Windows clock, right-click Shruti and choose Open Shruti.</p></section>
+<section><h2>Left Alt works but “Hey Shruti” doesn’t</h2><p>Right-click the tray icon and check Settings → Wake listening. With this turned off, Shruti waits for manual activation. If it is on, try saying “Hey Shruti” in a quiet room.</p>
+<p>If background sounds activate Shruti unexpectedly, turn wake listening off and use Left Alt.</p></section>
+<section><h2>Shruti hears the wrong words</h2><p>In Windows Settings, open System → Sound and check that your microphone is selected under Input. Speak and watch the input level. If it stays flat, check Windows microphone privacy settings for desktop apps.</p>
+<p>Try one <a href="commands.html">short English command</a>. Pause for three seconds, then press <strong>Ctrl + Shift + F12</strong> to compare the recognized words with what you said.</p></section>
+<section><h2>The action worked but there was no sound</h2><p>Check the selected Windows output device and volume mixer. Open Last error from the Shruti tray menu. A cloud voice error can occur even when a timer was saved. Check the result before repeating a command.</p>
+<p>The preview uses the local Heart voice by default. If you selected an online voice, check the <a href="https://github.com/harshshodey/shruti-ai-voice-assistant/blob/main/docs/CONFIGURATION.md">voice configuration guide</a>.</p></section>
+<section><h2>Still stuck?</h2><p>Read the <a href="https://github.com/harshshodey/shruti-ai-voice-assistant/blob/main/docs/TROUBLESHOOTING.md">technical troubleshooting guide</a>. If you file a public issue, include your Windows version and a harmless example. Leave out personal transcripts, screenshots of private conversations and API keys.</p></section>
+</main>
+<footer><a href="guide.html">First-time tutorial</a><a href="commands.html">Voice commands</a><a href="help.html">Troubleshooting</a><a href="privacy.html">Privacy</a></footer>
+</body></html>

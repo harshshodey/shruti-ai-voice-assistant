@@ -1,6 +1,6 @@
 # Shruti AI Voice Assistant
 
-[Download for Windows and see setup instructions](https://harshshodey.github.io/shruti-ai-voice-assistant/) | [First-time tutorial](https://harshshodey.github.io/shruti-ai-voice-assistant/guide.html) | [Source preview](https://github.com/harshshodey/shruti-ai-voice-assistant/releases/tag/v1.0.0-rc.3)
+[Download for Windows and see setup instructions](https://harshshodey.github.io/shruti-ai-voice-assistant/) | [First-time tutorial](https://harshshodey.github.io/shruti-ai-voice-assistant/guide.html) | [Voice commands](https://harshshodey.github.io/shruti-ai-voice-assistant/commands.html) | [Troubleshooting](https://harshshodey.github.io/shruti-ai-voice-assistant/help.html) | [Source preview](https://github.com/harshshodey/shruti-ai-voice-assistant/releases/tag/v1.0.0-rc.3)
 
 <img src="docs/orb.png" width="140" alt="Shruti orb">
 
