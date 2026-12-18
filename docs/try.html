@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Shruti on Windows | Three voice commands to start</title>
+<meta name="description" content="Try Shruti AI Voice Assistant with a ten-second timer, Calculator and a programming question. See the tutorial screens and share what worked on your Windows PC.">
+<link rel="canonical" href="https://harshshodey.github.io/shruti-ai-voice-assistant/try.html">
+<link rel="icon" href="orb.png"><link rel="stylesheet" href="shruti.css">
+<style>
+.trial{max-width:850px;padding:50px 0}.trial h1{font-size:clamp(48px,7vw,78px);white-space:normal}.trial img{width:100%;max-width:460px;height:auto;border-radius:15px;display:block;margin:25px 0}.trial section{padding:30px 0;border-bottom:1px solid var(--line)}.trial h2{font-size:36px}.trial label{display:block;padding:14px 0}.trial input{width:20px;height:20px;accent-color:#ffb5db;vertical-align:middle;margin-right:12px}.trial a{text-decoration:underline;text-underline-offset:5px}.trial .primary{text-decoration:none;display:inline-block}.trial blockquote{margin:20px 0;padding:18px 23px;border-left:2px solid var(--rose);font:27px Georgia,serif}.trial progress{width:100%;accent-color:#ffb5db}.trial small{letter-spacing:.05em}.trial p{max-width:65ch}
+</style></head><body>
+<header class="top wrap"><a class="brand" href="./"><img src="aura.svg" width="46" height="46" alt="">Shruti</a><a href="guide.html">Installation guide ↗</a></header>
+<main class="wrap trial">
+<div class="eyebrow">Your first conversation</div>
+<h1>Try three simple tasks.</h1>
+<p>Get to know Shruti on your own Windows PC. This walkthrough uses actual tutorial screens from the app. Check each result yourself as you go.</p>
+<p>Start with the <a href="./#setup">Windows preview download and setup requirements</a>. Open Shruti from Start and finish the welcome guide. Keep the PC awake, and turn the volume to a comfortable level.</p>
+<img src="welcome-1.png" alt="Shruti’s welcome screen with the first timer command">
+<section><small>01 / Listen and act</small><h2>A ten-second timer</h2>
+<blockquote>“Set a timer for ten seconds.”</blockquote>
+<p>Tap Left Alt, say the command and pause for about three seconds. Listen for Shruti’s response, then wait for the timer alert. This confirms both the request and the eventual reminder.</p>
+<label><input type="checkbox">I heard the timer alert.</label></section>
+<section><small>02 / Desktop action</small><h2>Open Calculator</h2>
+<blockquote>“Open Calculator.”</blockquote>
+<p>Tap Left Alt again and say the command. Check that the Calculator window appears. The window opening is the result to look for.</p>
+<label><input type="checkbox">Calculator opened.</label></section>
+<section><small>03 / Ask a question</small><h2>Learn something new</h2>
+<blockquote>“Explain a variable in programming.”</blockquote>
+<p>Listen for a complete spoken answer. Local response speed varies by computer. Check the explanation against your study material before relying on it.</p>
+<label><input type="checkbox">I heard a complete answer.</label></section>
+<section><h2>How did it go?</h2>
+<progress max="3" value="0" aria-label="Tasks you marked complete"></progress>
+<p id="status" aria-live="polite">0 of 3 tasks marked complete.</p>
+<p>These checkmarks reflect your observations. They stay only while this page is open and are not sent anywhere.</p>
+<p>If something failed, press <strong>Ctrl + Shift + F12</strong> in Shruti to check the recognized request, then read the <a href="help.html">troubleshooting guide</a>.</p>
+<a class="primary" href="https://github.com/harshshodey/shruti-ai-voice-assistant/issues/new?template=first-use.yml">Share your experience on GitHub ↗</a>
+<p>GitHub sign-in is required. Reports are public, so include only the command and result. Leave out API keys, personal conversations and recordings.</p>
+<p>Ready for more? Explore the <a href="commands.html">voice commands</a> or share <a href="./">Shruti’s official website</a> with someone who wants to try a Windows assistant.</p>
+</section></main><footer class="wrap"><a href="./">Shruti AI Voice Assistant</a><a href="privacy.html">Privacy</a><a href="help.html">Support</a></footer>
+<script>
+const boxes=[...document.querySelectorAll('input[type="checkbox"]')];
+for(const box of boxes)box.addEventListener('change',()=>{
+const count=boxes.filter(b=>b.checked).length;
+document.querySelector('progress').value=count;
+document.querySelector('#status').textContent=count+' of 3 tasks marked complete.';
+});
+</script></body></html>

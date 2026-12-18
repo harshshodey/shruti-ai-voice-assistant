@@ -1,0 +1,34 @@
+name: First experience with Shruti
+description: Tell us which basic voice tasks worked on your Windows PC.
+title: "[First use] "
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for trying Shruti. This report is public. Do not include API keys, personal transcripts, recordings or private screenshots."
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 11 x64
+        - Windows 10 x64
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Shruti version
+      placeholder: 1.0.0-rc.3
+  - type: textarea
+    id: results
+    attributes:
+      label: What happened?
+      description: For each task you tried, tell us whether it worked, failed or was not tested.
+      placeholder: "Timer alert — worked. Calculator — opened. Programming answer — no sound."
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What would make Shruti easier to use?
